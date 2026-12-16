@@ -127,3 +127,55 @@ begin
  return new;
 end $$;
 create trigger sector_review before insert or update of status on public.requests for each row execute function public.check_sector();
+alter table public.requests
+ add column agreed_fee integer check(agreed_fee between 1 and 10000000),
+ add column simulated_code uuid unique,
+ add column accepted_at timestamptz,
+ add column expires_at timestamptz;
+
+create function public.approve_quote(target_id uuid, fee integer) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+ if fee is null or fee not between 1 and 10000000 then raise exception 'invalid_fee'; end if;
+ perform public.decide(target_id,'request',true);
+ update public.requests set agreed_fee=fee where id=target_id;
+end $$;
+
+create function public.simulate_checkout(target_id uuid,fee integer,accepted boolean) returns uuid
+language plpgsql security definer set search_path='' set timezone='America/Lima' as $$
+declare r public.requests; g text; code uuid;
+begin
+ select * into r from public.requests where id=target_id and buyer=auth.uid() for update;
+ if not found or accepted is not true or fee is null or fee not between 1 and 10000000 then raise exception 'unavailable'; end if;
+ if r.simulated_code is not null then return r.simulated_code; end if;
+ if r.months not between 1 and 1200 then raise exception 'invalid_term';end if;
+ if r.sample is null then
+  if r.status<>'approved' or r.agreed_fee is distinct from fee then raise exception 'unavailable'; end if;
+  select collective into strict g from public.designs where id=r.design_id and status='approved';
+  perform pg_advisory_xact_lock(hashtext(g));
+  if not(r.sector=any(public.sector_options())) or exists(select from public.sector_rules where collective=g and r.sector=any(blocked)) then raise exception 'sector_blocked';end if;
+ end if;
+ code:=gen_random_uuid();
+ update public.requests set agreed_fee=fee,simulated_code=code,accepted_at=now(),expires_at=now()+make_interval(months=>r.months) where id=r.id;
+ return code;
+end $$;
+
+create function public.verify_simulation(code uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('sample',r.sample,'design',r.design_id,'title',d.title,'collective',d.collective,
+ 'company',case when r.sample is null then r.company end,'units',r.units,'months',r.months,
+ 'start',r.accepted_at,'end',r.expires_at,'active',now()>=r.accepted_at and now()<r.expires_at)
+ from public.requests r left join public.designs d on d.id=r.design_id
+ where r.simulated_code=code and (r.sample is not null or (d.status='approved' and r.status='approved'));
+$$;
+
+create function public.community_statement() returns jsonb
+language sql stable security definer set search_path='' as $$
+select coalesce(jsonb_agg(jsonb_build_object('collective',d.collective,'title',d.title,'company',r.company,'amount',r.agreed_fee,
+ 'date',r.accepted_at,'end',r.expires_at,'code',r.simulated_code) order by r.accepted_at desc),'[]'::jsonb)
+ from public.requests r join public.designs d on d.id=r.design_id join public.delegates g on g.collective=d.collective
+ where g.member=auth.uid() and r.simulated_code is not null and r.sample is null and r.status='approved';
+$$;
+revoke all on function public.approve_quote(uuid,integer),public.simulate_checkout(uuid,integer,boolean),public.community_statement(),public.verify_simulation(uuid) from public,anon,authenticated;
+grant execute on function public.approve_quote(uuid,integer),public.simulate_checkout(uuid,integer,boolean),public.community_statement() to authenticated;
+grant execute on function public.verify_simulation(uuid) to anon,authenticated;

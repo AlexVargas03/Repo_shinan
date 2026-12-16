@@ -344,7 +344,14 @@ export function Quote({ item, user, done }) {
     </>
   );
 }
+const Billing = React.lazy(() =>
+  import("./License").then((m) => ({ default: m.License })),
+);
+const Statement = React.lazy(() =>
+  import("./License").then((m) => ({ default: m.Statement })),
+);
 export function History({ user, all }) {
+  const [tick, refresh] = useState(0);
   const [rows, set] = useState(null);
   useEffect(() => {
     let active = true;
@@ -358,7 +365,7 @@ export function History({ user, all }) {
     return () => {
       active = false;
     };
-  }, [user.id]);
+  }, [user.id, tick]);
   if (!rows)
     return (
       <p>
@@ -368,32 +375,53 @@ export function History({ user, all }) {
       </p>
     );
   return rows.length ? (
-    rows.map((r) => (
-      <section key={r.id}>
-        <h3>
-          {all.find((d) => d.id === (r.sample || r.design_id))?.title ||
-            "Diseño"}
-        </h3>
-        <small>
-          {r.sample
-            ? "Simulación"
-            : {
-                approved: "Uso aprobado · sin licencia",
-                rejected: "Solicitud rechazada",
-                pending: "En revisión",
-              }[r.status]}{" "}
-          · {r.created_at && new Date(r.created_at).toLocaleDateString("es-PE")}
-        </small>
-        <p>
-          {r.company} · {r.profile} · {r.sector}
-          <br />
-          {r.units} prendas · {r.months} meses · {r.territory}
-          <br />
-          {r.purpose}
-        </p>
-        <Result data={r} />
-      </section>
-    ))
+    <React.Suspense fallback={<p>Cargando…</p>}>
+      <Statement key={tick} client={client} demo />
+      {rows.map((r) => (
+        <section key={r.id}>
+          <h3>
+            {all.find((d) => d.id === (r.sample || r.design_id))?.title ||
+              "Diseño"}
+          </h3>
+          <small>
+            {r.sample
+              ? "Simulación"
+              : {
+                  approved: r.simulated_code
+                    ? "Licencia simulada"
+                    : "Uso aprobado",
+                  rejected: "Solicitud rechazada",
+                  pending: "En revisión",
+                }[r.status]}{" "}
+            ·{" "}
+            {r.created_at && new Date(r.created_at).toLocaleDateString("es-PE")}
+          </small>
+          <p>
+            {r.company} · {r.profile} · {r.sector}
+            <br />
+            {r.units} prendas · {r.months} meses · {r.territory}
+            <br />
+            {r.purpose}
+          </p>
+          {!r.agreed_fee && <Result data={r} />}
+          <Billing
+            key={r.simulated_code || r.id}
+            client={client}
+            row={r}
+            collective={
+              r.sample
+                ? "Comunidad de prueba"
+                : all.find((d) => d.id === r.design_id)?.collective
+            }
+            title={
+              all.find((d) => d.id === (r.sample || r.design_id))?.title ||
+              "Diseño"
+            }
+            refresh={() => refresh((n) => n + 1)}
+          />
+        </section>
+      ))}
+    </React.Suspense>
   ) : (
     <p>Todavía no hay solicitudes.</p>
   );

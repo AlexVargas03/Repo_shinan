@@ -565,9 +565,17 @@ function App() {
     </>
   );
 }
+const Verify = React.lazy(() =>
+  import("./Passport").then((m) => ({ default: m.Verify })),
+);
+const licenseId = new URLSearchParams(location.search).get("licencia");
 const passportId = new URLSearchParams(location.search).get("pasaporte");
 createRoot(document.getElementById("root")).render(
-  passportId === null ? (
+  licenseId !== null ? (
+    <React.Suspense fallback={<p>Verificando…</p>}>
+      <Verify id={licenseId} demos={demos} />
+    </React.Suspense>
+  ) : passportId === null ? (
     <App />
   ) : (
     <React.Suspense fallback={<p>Abriendo pasaporte…</p>}>

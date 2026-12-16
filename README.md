@@ -34,3 +34,10 @@ La comunidad de prueba usa almacenamiento local y rige únicamente las muestras 
 
 ## Pasaporte digital
 Desde la ficha de un diseño o una publicación aprobada del taller se abre /?pasaporte=ID. El QR se genera localmente y contiene solo esa URL. Permite descargar PNG, copiar enlace e imprimir. Para diseños reales se consulta el registro público aprobado en línea y se respeta el permiso de voz. La ficha acredita únicamente el estado de publicación en el catálogo. No certifica licencias, pagos ni prendas individuales. Las muestras demo0 a demo5 indican que son ficticias.
+
+## Contratos y liquidación de prueba
+En Mis solicitudes, abrir Revisar contrato de prueba, revisar el alcance, aceptar y simular el pago. Las muestras permiten ensayar el flujo sin delegación. Las solicitudes reales requieren aprobación del colectivo con precio acordado. La función simulate_checkout comprueba al comprador, el precio y las restricciones vigentes antes de registrar una simulación única por solicitud. La vigencia usa meses calendario en Lima. Se puede imprimir desde el navegador o guardar como PDF.
+
+El enlace /?licencia=UUID muestra estado y fechas sin sesión. Para muestras se oculta la empresa. En solicitudes de obras publicadas el nombre empresarial es público con aceptación explícita. Se excluyen contacto, propósito, importes y datos de cuenta. El código de licencia es distinto del QR de origen.
+
+El panel colectivo resume importes de prueba por colectivo y separa 80 % y 20 %. Las muestras se suman aparte en el historial privado del comprador. Ningún registro representa fondos disponibles, firma electrónica ni licencia legalmente exigible. Antes de producción se requieren identidad verificada, revisión jurídica, proveedor de pagos con confirmación de transacciones y conciliación de desembolsos.

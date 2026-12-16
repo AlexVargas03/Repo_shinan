@@ -9,23 +9,23 @@ import {
   ScanLine,
 } from "lucide-react";
 import { headers, endpoint } from "./store";
-import { passportPath, qrImage, readDesign } from "./passport";
+import { passportPath, validId, qrImage, readDesign } from "./passport";
 import "./passport.css";
-function Code({ id }) {
+function Code({ id, license = false }) {
   const [qr, set] = useState(""),
     [message, note] = useState("");
-  const url = new URL(passportPath(id), location.origin).href;
+  const url = new URL(passportPath(id, license), location.origin).href;
   useEffect(() => {
-    qrImage(id, location.origin)
+    qrImage(id, location.origin, license)
       .then(set)
       .catch(() => note("No se pudo generar el código. Copia el enlace."));
-  }, [id]);
+  }, [id, license]);
   return (
     <div className="code">
       <ScanLine />
-      <h3>Pasaporte digital</h3>
+      <h3>{license ? "QR de prueba" : "Pasaporte digital"}</h3>
       {qr && <img src={qr} alt="Código QR de este diseño" />}
-      <p>Escanea para abrir la ficha de origen sin iniciar sesión.</p>
+      <p>Escanea para consultar la ficha sin iniciar sesión.</p>
       {qr && (
         <a className="pill dark" href={qr} download={"SHINAN-" + id + ".png"}>
           <Download />
@@ -172,6 +172,110 @@ export default function Passport({ id, demos }) {
               </button>
             </>
           )}
+        </section>
+      )}
+    </div>
+  );
+}
+export function Verify({ id, demos }) {
+  const [row, set] = useState(undefined),
+    [tick, refresh] = useState(0);
+  useEffect(() => {
+    const c = new AbortController();
+    set(undefined);
+    if (!validId(id)) {
+      set(null);
+      return;
+    }
+    fetch(new URL("/rest/v1/rpc/verify_simulation", endpoint), {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ code: id }),
+      signal: AbortSignal.any([c.signal, AbortSignal.timeout(15000)]),
+    })
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        const body = await r.text();
+        if (!c.signal.aborted) set(body ? JSON.parse(body) : null);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) set(false);
+      });
+    return () => c.abort();
+  }, [tick, id]);
+  const title = row?.title || demos.find((x) => x.id === row?.sample)?.title;
+  const format = (t) =>
+    new Date(t).toLocaleString("es-PE", {
+      timeZone: "America/Lima",
+      dateStyle: "long",
+      timeStyle: "short",
+    });
+  useEffect(() => {
+    if (!row?.active) return;
+    const timer = setTimeout(
+      () => refresh((n) => n + 1),
+      Math.min(300000, Math.max(1000, Date.parse(row.end) - Date.now())),
+    );
+    return () => clearTimeout(timer);
+  }, [row]);
+  return (
+    <div className="passport">
+      <header className="wrap bar">
+        <a href="/" className="brand">
+          <img src="/icon.svg" alt="" />
+          SHINAN
+        </a>
+        <span>Verificación</span>
+      </header>
+      {row ? (
+        <main>
+          <div className="origin">
+            <section>
+              <small>LICENCIA TEMPORAL · PRUEBA</small>
+              <h1>{title}</h1>
+              <div className="signal">
+                {row.active
+                  ? "Plazo simulado vigente"
+                  : "Plazo simulado vencido"}{" "}
+                · Sin validez legal
+              </div>
+              <h3>{row.collective || "Comunidad de prueba"}</h3>
+              <p>
+                {row.company || "Empresa de prueba"} · Hasta {row.units} prendas
+              </p>
+              <small>VIGENCIA · HORA DE LIMA</small>
+              <p>
+                {format(row.start)} — {format(row.end)}
+              </p>
+              <a
+                className="pill dark"
+                href={passportPath(row.sample || row.design)}
+              >
+                Ver pasaporte de origen
+              </a>
+              <p className="limits">
+                Este registro demuestra el flujo de autorización. No certifica
+                un pago, un contrato vinculante ni la autenticidad de una
+                prenda.
+              </p>
+              <small>Referencia · {id}</small>
+            </section>
+          </div>
+          <Code id={id} license />
+        </main>
+      ) : (
+        <section className="empty">
+          <h2>
+            {row === undefined
+              ? "Consultando…"
+              : row === false
+                ? "No se pudo verificar"
+                : "Registro no disponible"}
+          </h2>
+          <p>La verificación requiere conexión y un código válido.</p>
+          <button onClick={() => refresh((n) => n + 1)}>
+            Volver a consultar
+          </button>
         </section>
       )}
     </div>

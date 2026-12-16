@@ -29,3 +29,13 @@ test("El pasaporte descarta obras pendientes y audio privado", async (t) => {
     t.mock.restoreAll();
   }
 });
+test("El QR de licencia dirige a la verificación y no al pasaporte", async () => {
+  const url = "https://shinan.onrender.com";
+  const png = PNG.sync.read(
+    Buffer.from((await qrImage(id, url, true)).split(",")[1], "base64"),
+  );
+  assert.equal(
+    jsQR(new Uint8ClampedArray(png.data), png.width, png.height).data,
+    url + "/?licencia=" + id,
+  );
+});

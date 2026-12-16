@@ -179,12 +179,20 @@ export function Authorize({ item, user, online, done, open }) {
     </>
   );
 }
+const Statement = React.lazy(() =>
+  import("./License").then((m) => ({ default: m.Statement })),
+);
 export function Panel({ work, retry }) {
+  const [fees, change] = useState({});
   const [lists, setLists] = useState({});
   const blocked = (r) => lists[r.collective]?.includes(r.sector);
   const [busy, set] = useState(false),
     [message, msg] = useState("");
   async function decide(row, kind, accept) {
+    const pricing = kind === "request" && accept;
+    const fee = Number(fees[row.id] ?? estimate(row));
+    if (pricing && (!Number.isInteger(fee) || fee < 1 || fee > 10000000))
+      return msg("Indica el importe acordado en soles enteros.");
     if (
       !confirm(
         (accept ? "Aprobar" : "Rechazar") +
@@ -192,16 +200,19 @@ export function Panel({ work, retry }) {
           row.title +
           "»" +
           (row.company ? " para " + row.company : "") +
+          (pricing ? " por S/ " + fee : "") +
           "?",
       )
     )
       return;
     set(true);
-    const { error } = await client.rpc("decide", {
-      target_id: row.id,
-      kind,
-      accept,
-    });
+    const { error } = pricing
+      ? await client.rpc("approve_quote", { target_id: row.id, fee })
+      : await client.rpc("decide", {
+          target_id: row.id,
+          kind,
+          accept,
+        });
     msg(
       error?.message === "sector_blocked"
         ? "El sector está vetado. Solo puedes rechazar esta solicitud mientras siga vigente el veto."
@@ -220,6 +231,11 @@ export function Panel({ work, retry }) {
           "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
       </p>
       <p role="status">{message}</p>
+      {work.groups?.length > 0 && (
+        <React.Suspense fallback={<p>Cargando…</p>}>
+          <Statement client={client} />
+        </React.Suspense>
+      )}
       <RulesEditor client={client} group={null} />
       {work.groups?.map((group) => (
         <RulesEditor
@@ -265,6 +281,18 @@ export function Panel({ work, retry }) {
                       {r.units} prendas · {r.months} meses · {r.territory}
                     </p>
                     <p>{r.purpose}</p>
+                    <label>
+                      Importe acordado (S/)
+                      <input
+                        type="number"
+                        min="1"
+                        max="10000000"
+                        value={fees[r.id] ?? estimate(r) ?? ""}
+                        onChange={(e) =>
+                          change({ ...fees, [r.id]: e.target.value })
+                        }
+                      />
+                    </label>
                     <p>
                       {estimate(r)
                         ? "Estimado S/ " + estimate(r)

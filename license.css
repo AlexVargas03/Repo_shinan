@@ -1,0 +1,68 @@
+.license {
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin: 16px 0;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.license summary {
+  color: #793c26;
+  font-weight: 700;
+}
+.license .terms {
+  padding: 18px 0 0;
+}
+.distribution {
+  padding: 16px;
+  border-radius: 14px;
+  background: #f4eee4;
+}
+.distribution > div,
+.movement,
+.ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.allocation {
+  background: linear-gradient(90deg, #276653 80%, #c76438 80%);
+  height: 8px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.movement {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.movement b {
+  color: #276653;
+}
+.ticket .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media print {
+  body:has(.printing) #root *:not(:has(.printing), .printing, .printing *) {
+    display: none !important;
+  }
+  body:has(.printing) dialog,
+  body:has(.printing) dialog section {
+    position: static;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+  }
+  body:has(.printing) dialog::backdrop {
+    background: white;
+  }
+  .printing .ticket {
+    display: none !important;
+  }
+}

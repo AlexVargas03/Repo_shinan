@@ -1,13 +1,14 @@
 export const validId = (id) =>
   /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id);
-export function passportPath(id) {
+export function passportPath(id, license = false) {
+  if (license && validId(id)) return "/?licencia=" + id;
   if (!validId(id) && !/^demo[0-5]$/.test(id))
     throw Error("Identificador inválido");
   return "/?pasaporte=" + id;
 }
-export async function qrImage(id, origin) {
+export async function qrImage(id, origin, license = false) {
   const { default: QRCode } = await import("qrcode");
-  return QRCode.toDataURL(new URL(passportPath(id), origin).href, {
+  return QRCode.toDataURL(new URL(passportPath(id, license), origin).href, {
     width: 840,
     margin: 4,
     errorCorrectionLevel: "Q",
