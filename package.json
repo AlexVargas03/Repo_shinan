@@ -1,0 +1,29 @@
+{
+  "name": "shinan",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "vite build && node offline.mjs",
+    "dev": "vite"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/j4ndrow/Shinan.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/j4ndrow/Shinan/issues"
+  },
+  "homepage": "https://github.com/j4ndrow/Shinan#readme",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^6.4.6"
+  }
+}

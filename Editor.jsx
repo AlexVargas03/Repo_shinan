@@ -1,0 +1,217 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Mic, ImagePlus, Square } from "lucide-react";
+import { save } from "./store";
+const encode = (b) =>
+  new Promise((ok, bad) => {
+    let r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = bad;
+    r.readAsDataURL(b);
+  });
+export default function Editor({ initial, done }) {
+  const [d, update] = useState(initial),
+    [error, msg] = useState(""),
+    [busy, wait] = useState(false),
+    [recording, record] = useState(false);
+  const mic = useRef(null);
+  const patch = (x) => update((prev) => ({ ...prev, ...x }));
+  useEffect(
+    () => () => {
+      mic.current?.stream.getTracks().forEach((t) => t.stop());
+    },
+    [],
+  );
+  async function image(file) {
+    if (!file) return;
+    wait(true);
+    msg("");
+    try {
+      const img = await createImageBitmap(file),
+        canvas = document.createElement("canvas"),
+        s = Math.min(1, 1000 / Math.max(img.width, img.height));
+      canvas.width = img.width * s;
+      canvas.height = img.height * s;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const photo = canvas.toDataURL("image/jpeg", 0.77);
+      if (photo.length > 1200000) throw Error();
+      patch({ photo });
+    } catch {
+      msg("Prueba con una foto JPG o PNG más pequeña.");
+    } finally {
+      wait(false);
+    }
+  }
+  async function sound() {
+    if (recording) {
+      mic.current.stop();
+      return;
+    }
+    let stream;
+    try {
+      msg("");
+      wait(true);
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!document.querySelector("#edit")) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      const m = (mic.current = new MediaRecorder(stream, {
+        audioBitsPerSecond: 64000,
+      }));
+      m.ondataavailable = async (e) => {
+        if (!e.data.size || e.data.size > 740000)
+          return msg("Graba un audio más corto.");
+        patch({ voice: await encode(e.data), voice_permission: false });
+      };
+      m.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        record(false);
+      };
+      m.start();
+      record(true);
+      setTimeout(() => {
+        if (m.state === "recording") m.stop();
+      }, 30000);
+    } catch {
+      stream?.getTracks().forEach((t) => t.stop());
+      msg("Comprueba el permiso de micrófono o continúa sin audio.");
+    } finally {
+      wait(false);
+    }
+  }
+  async function store(send) {
+    if (
+      send &&
+      (!d.photo ||
+        !d.title?.trim() ||
+        !d.collective?.trim() ||
+        !d.region?.trim() ||
+        !d.consent)
+    )
+      return msg(
+        "Completa los campos, añade una foto y confirma la autorización.",
+      );
+    try {
+      wait(true);
+      await save({ ...d, state: send ? "Pendiente" : "Borrador" });
+      done(send);
+    } catch {
+      msg("No se pudo guardar. Verifica el espacio disponible.");
+      wait(false);
+    }
+  }
+  return (
+    <form
+      id="edit"
+      onSubmit={(e) => {
+        e.preventDefault();
+        store(true);
+      }}
+    >
+      <h2>Registrar diseño</h2>
+      <p>
+        Guarda un borrador privado en este equipo. Evita incluir motivos
+        sagrados o restringidos.
+      </p>
+      <label className="upload">
+        {d.photo ? <img src={d.photo} alt="Vista previa" /> : <ImagePlus />}{" "}
+        {d.photo ? "Cambiar foto" : "Añadir foto"}
+        <input
+          hidden
+          type="file"
+          accept="image/*"
+          onChange={(e) => image(e.target.files[0])}
+        />
+      </label>
+      {[
+        ["title", "Nombre del diseño", 80],
+        ["collective", "Artista o colectivo", 80],
+        ["region", "Localidad o región", 50],
+      ].map(([k, l, n]) => (
+        <label key={k}>
+          {l}
+          <input
+            maxLength={n}
+            value={d[k] || ""}
+            onChange={(e) => patch({ [k]: e.target.value })}
+            required
+          />
+        </label>
+      ))}
+      <label>
+        Técnica
+        <select
+          value={d.technique}
+          onChange={(e) => patch({ technique: e.target.value })}
+        >
+          {["Bordado", "Tejido", "Pintura"].map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Licencia anual propuesta (S/)
+        <input
+          type="number"
+          min="1"
+          max="100000"
+          required
+          value={d.price}
+          onChange={(e) => patch({ price: e.target.value })}
+        />
+      </label>
+      <label>
+        Historia (opcional)
+        <textarea
+          value={d.story}
+          maxLength={600}
+          onChange={(e) => patch({ story: e.target.value })}
+        />
+      </label>
+      <button type="button" className="pill" disabled={busy} onClick={sound}>
+        {recording ? (
+          <>
+            <Square />
+            Detener
+          </>
+        ) : (
+          <>
+            <Mic />
+            Grabar historia · 30 s
+          </>
+        )}
+      </button>
+      {d.voice && (
+        <>
+          <audio controls src={d.voice} />
+          <label>
+            <input
+              type="checkbox"
+              checked={!!d.voice_permission}
+              onChange={(e) => patch({ voice_permission: e.target.checked })}
+            />{" "}
+            Autorizo subir y publicar esta voz.
+          </label>
+        </>
+      )}
+      <label>
+        <input
+          type="checkbox"
+          checked={!!d.consent}
+          required
+          onChange={(e) => patch({ consent: e.target.checked })}
+        />{" "}
+        Tengo permiso para enviar este diseño a revisión y mostrarlo
+        públicamente si se aprueba. Cada uso comercial requiere un acuerdo
+        adicional.
+      </label>
+      <strong role="alert">{error}</strong>
+      <fieldset disabled={busy || recording}>
+        <button type="button" className="pill" onClick={() => store(false)}>
+          Guardar borrador
+        </button>
+        <button className="pill dark">Enviar a revisión</button>
+      </fieldset>
+    </form>
+  );
+}
