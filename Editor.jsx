@@ -199,7 +199,7 @@ export default function Editor({ initial, done }) {
         <button type="button" className="pill" onClick={() => store(false)}>
           Guardar borrador
         </button>
-        <button className="pill dark">Enviar a revisión</button>
+        <button className="pill dark">Preparar publicación</button>
       </fieldset>
     </form>
   );

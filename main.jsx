@@ -1,3 +1,5 @@
+import { client } from "./Buyer";
+import { Studio, Authorize, Panel } from "./Studio";
 import { Account, History, Quote, useBuyer } from "./Buyer";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -133,6 +135,28 @@ function App() {
     [online, net] = useState(navigator.onLine),
     user = useBuyer();
   const [bg, line, accent, copy] = slides[slide];
+  const [workspace, setWorkspace] = useState({}),
+    [skip, defer] = useState([]);
+  const work = workspace.uid === user?.id ? workspace : {};
+  const items = mine.filter((d) => !d.owner || d.owner === user?.id);
+  const pending = items.find(
+    (d) =>
+      d.state === "Pendiente" && !skip.includes(d.id) && !work.mine?.[d.id],
+  );
+  useEffect(() => {
+    if (!online) {
+      defer([]);
+      return;
+    }
+    if (pending && (!page || page === "studio")) {
+      defer((ids) => [...ids, pending.id]);
+      select(pending);
+      open("authorize");
+    }
+  }, [pending?.id, online, page]);
+  useEffect(() => {
+    if (user?.user_metadata?.mode === "creator" && !page) open("studio");
+  }, [user?.id]);
   async function refresh() {
     own(await local());
     list(await catalog());
@@ -142,6 +166,11 @@ function App() {
     await refresh();
     try {
       await sync();
+      if (navigator.onLine && user) {
+        const { data, error } = await client.rpc("my_work");
+        if (error) throw error;
+        setWorkspace({ ...data, uid: user.id });
+      }
       await refresh();
       note("");
     } catch {
@@ -160,7 +189,7 @@ function App() {
       removeEventListener("online", retry);
       removeEventListener("offline", retry);
     };
-  }, []);
+  }, [user?.id]);
   const all = [...designs, ...demos];
   const results = all.filter(
     (d) =>
@@ -201,7 +230,9 @@ function App() {
         Explorar
       </button>
       <button onClick={() => open("about")}>Cómo funciona</button>
-      <button onClick={() => open("licenses")}>Mis solicitudes</button>
+      <button onClick={() => open(work.groups ? "panel" : "licenses")}>
+        {work.groups ? "Revisión colectiva" : "Mis solicitudes"}
+      </button>
     </>
   );
   return (
@@ -223,7 +254,9 @@ function App() {
             </button>
             <button className="pill dark" onClick={() => open("studio")}>
               <UserRound />
-              Mi espacio
+              {user?.user_metadata?.mode === "creator"
+                ? "Mi taller"
+                : "Mi espacio"}
             </button>
             <button
               className="mobile"
@@ -383,7 +416,7 @@ function App() {
               <h3>02 · Comparte</h3>
               <p>
                 Con autorización, envía tu obra a revisión. Cuando vuelvas a
-                abrir SHINAN con internet se enviará lo pendiente.
+                abrir SHINAN con internet podrás autorizar cada envío.
               </p>
               <h3>03 · Colabora</h3>
               <p>
@@ -451,8 +484,15 @@ function App() {
           )}
           {page === "account" && (
             <>
-              <h2>Cuenta de empresa</h2>
-              <Account user={user} done={() => open("licenses")} />
+              <h2>Mi cuenta</h2>
+              <Account
+                user={user}
+                done={(u) =>
+                  open(
+                    u.user_metadata?.mode === "creator" ? "studio" : "licenses",
+                  )
+                }
+              />
               {user && (
                 <p>
                   <button onClick={() => open("licenses")}>
@@ -464,7 +504,11 @@ function App() {
           )}
           {page === "licenses" && (
             <>
+              <small>ESPACIO DE COMPRA</small>
               <h2>Mis solicitudes</h2>
+              <p>
+                Consulta tus cotizaciones y sigue la decisión de cada comunidad.
+              </p>
               {user ? (
                 <History key={user.id} user={user} all={all} />
               ) : (
@@ -478,73 +522,30 @@ function App() {
             </>
           )}
           {page === "studio" && (
-            <>
-              <h2>Mi espacio</h2>
-              <button className="pill" onClick={() => open("account")}>
-                {user ? "Mi cuenta" : "Iniciar sesión o registrarme"}
-              </button>
-              <p>
-                Diseños de este dispositivo ·{" "}
-                {online ? "En línea" : "Sin conexión"}
-              </p>
-              <button
-                className="pill fire"
-                onClick={() => {
-                  select({
-                    id: crypto.randomUUID(),
-
-                    technique: "Bordado",
-                    story: "",
-                    voice_permission: false,
-                  });
-                  open("edit");
-                }}
-              >
-                <Plus />
-                Registrar diseño
-              </button>
-              <p>{notice}</p>
-              {mine.map((d) => (
-                <div className="entry" key={d.id}>
-                  {d.photo && <img src={d.photo} alt="" />}
-                  <div>
-                    {d.title || "Sin título"}
-                    <br />
-                    <small>
-                      {designs.some((x) => x.id === d.id)
-                        ? "Publicado"
-                        : d.state}
-                    </small>
-                  </div>
-                  {["Borrador", "Revisar datos"].includes(d.state) && (
-                    <button
-                      onClick={() => {
-                        select(d);
-                        open("edit");
-                      }}
-                    >
-                      Editar
-                    </button>
-                  )}
-                </div>
-              ))}
-              <p>
-                Los envíos pendientes se reintentan al recuperar la señal con la
-                app abierta. Conserva los datos de tu navegador.
-              </p>
-              <button className="pill" onClick={retry}>
-                <RefreshCw />
-                Sincronizar
-              </button>
-            </>
+            <Studio
+              {...{ user, work, items, open, select, retry, notice, online }}
+            />
           )}
+          {page === "panel" && <Panel work={work} retry={retry} />}
+          {page === "authorize" && (
+            <Authorize
+              item={item}
+              user={user}
+              online={online}
+              open={open}
+              done={() => {
+                open("studio");
+                retry();
+              }}
+            />
+          )}
+          {page === "loginUpload" && <Account done={() => open("authorize")} />}
           {page === "edit" && (
             <Editor
-              initial={item}
-              done={(send) => {
+              initial={{ ...item, owner: item.owner || user?.id }}
+              done={() => {
                 open("studio");
-                if (send) retry();
-                else refresh();
+                refresh();
               }}
             />
           )}

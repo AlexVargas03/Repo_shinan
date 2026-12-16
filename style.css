@@ -621,3 +621,15 @@ dialog section section {
     grid-template-columns: 1fr;
   }
 }
+.entry {
+  flex-wrap: wrap;
+}
+.entry button {
+  padding: 8px;
+}
+.entry div {
+  min-width: 90px;
+}
+dialog:has(.entry) {
+  width: min(94%, 660px);
+}

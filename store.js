@@ -18,21 +18,6 @@ export async function sync() {
   if (!navigator.onLine || busy) return;
   busy = true;
   try {
-    for (const d of await local()) {
-      if (d.state !== "Pendiente") continue;
-      const { state, ...data } = d;
-      if (!data.voice_permission) data.voice = null;
-      const r = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(data),
-        signal: AbortSignal.timeout(30000),
-      });
-      if (r.ok || r.status === 409) await save({ ...d, state: "En revisión" });
-      else if (r.status === 400 || r.status === 413)
-        await save({ ...d, state: "Revisar datos" });
-      else throw Error();
-    }
     const r = await fetch(endpoint + "?select=*&order=created_at.desc", {
       headers,
       signal: AbortSignal.timeout(20000),

@@ -1,8 +1,9 @@
+import { anon } from "./anon";
 import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { headers, endpoint } from "./store";
 import { estimate } from "./pricing";
-const client = createClient(new URL(endpoint).origin, headers.apikey);
+export const client = createClient(new URL(endpoint).origin, headers.apikey);
 export function useBuyer() {
   const [user, set] = useState(null);
   useEffect(() => {
@@ -16,6 +17,7 @@ export function useBuyer() {
 const currency = (x) =>
   "S/ " + x.toLocaleString("es-PE", { maximumFractionDigits: 2 });
 export function Account({ user, done }) {
+  const [mode, chooseMode] = useState("buyer");
   const [signup, toggle] = useState(false),
     [message, msg] = useState(""),
     [busy, set] = useState(false);
@@ -25,12 +27,29 @@ export function Account({ user, done }) {
     msg("");
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      const { data, error } = signup
-        ? await client.auth.signUp({
-            ...fields,
-            options: { emailRedirectTo: location.origin },
-          })
-        : await client.auth.signInWithPassword(fields);
+      if (signup) {
+        const response = await fetch(
+          new URL(endpoint).origin + "/functions/v1/register",
+          {
+            method: "POST",
+            headers: {
+              apikey: anon,
+              authorization: "Bearer " + anon,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ ...fields, mode }),
+          },
+        );
+        if (!response.ok) {
+          msg(
+            response.status === 429
+              ? "Espera antes de volver a registrarte."
+              : "No se pudo crear la cuenta. Si ya tienes una, inicia sesión.",
+          );
+          return;
+        }
+      }
+      const { data, error } = await client.auth.signInWithPassword(fields);
       if (error) {
         msg(
           error.status === 429
@@ -43,13 +62,7 @@ export function Account({ user, done }) {
         );
         return;
       }
-      if (data.session) done();
-      else {
-        toggle(false);
-        msg(
-          "Revisa tu correo para confirmar la cuenta. Luego vuelve aquí e inicia sesión.",
-        );
-      }
+      if (data.session) done(data.user);
     } catch {
       msg("Comprueba tu conexión.");
     } finally {
@@ -60,6 +73,8 @@ export function Account({ user, done }) {
     return (
       <div>
         <p>{user.email}</p>
+        <small>ID de cuenta · {user.id}</small>
+        <p />
         <button
           className="pill"
           onClick={async () => {
@@ -75,8 +90,17 @@ export function Account({ user, done }) {
   return (
     <form onSubmit={handle}>
       <h3>{signup ? "Crear cuenta" : "Iniciar sesión"}</h3>
+      {signup && (
+        <label>
+          Quiero
+          <select value={mode} onChange={(e) => chooseMode(e.target.value)}>
+            <option value="buyer">Comprar · Cotizar diseños</option>
+            <option value="creator">Publicar · Crear diseños</option>
+          </select>
+        </label>
+      )}
       <label>
-        Correo de empresa
+        Correo electrónico
         <input type="email" name="email" autoComplete="email" required />
       </label>
       <label>
@@ -312,8 +336,14 @@ export function History({ user, all }) {
             "Diseño"}
         </h3>
         <small>
-          {r.sample ? "Simulación" : "Solicitud enviada"} ·{" "}
-          {r.created_at && new Date(r.created_at).toLocaleDateString("es-PE")}
+          {r.sample
+            ? "Simulación"
+            : {
+                approved: "Uso aprobado · sin licencia",
+                rejected: "Solicitud rechazada",
+                pending: "En revisión",
+              }[r.status]}{" "}
+          · {r.created_at && new Date(r.created_at).toLocaleDateString("es-PE")}
         </small>
         <p>
           {r.company} · {r.profile} · {r.sector}

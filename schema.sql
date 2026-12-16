@@ -43,3 +43,44 @@ buyer=(select auth.uid()) and contact=(select auth.jwt()->>'email')
 and profile is not null and units is not null and months is not null and territory is not null and sector is not null
 and length(trim(company))>=2 and length(trim(purpose))>=4 and
 ((sample is not null and design_id is null) or (sample is null and exists(select from public.designs where id=design_id and status='approved'))));
+create table public.delegates(member uuid references auth.users on delete cascade, collective text, primary key(member,collective));
+create table public.ownership(design uuid primary key references public.designs on delete cascade, creator uuid references auth.users on delete set null);
+create table public.decisions(target uuid primary key, reviewer uuid not null, verdict text not null, decided_at timestamptz default now());
+create table public.registration_limits(bucket text primary key, hits integer not null);
+alter table public.delegates enable row level security;
+alter table public.ownership enable row level security;
+alter table public.decisions enable row level security;
+alter table public.registration_limits enable row level security;
+revoke all on public.delegates,public.ownership,public.decisions,public.registration_limits from anon,authenticated;
+create function public.allow_registration(k text) returns boolean language sql security definer set search_path='' as $$
+insert into public.registration_limits values(k,1) on conflict(bucket) do update set hits=public.registration_limits.hits+1 returning hits<=12;
+$$;
+revoke all on function public.allow_registration(text) from public,anon,authenticated;
+grant execute on function public.allow_registration(text) to service_role;
+revoke insert(id,title,collective,region,technique,price,story,photo,voice,consent,voice_permission) on public.designs from anon;
+grant insert(id,title,collective,region,technique,price,story,photo,voice,consent,voice_permission) on public.designs to authenticated;
+alter policy submit on public.designs to authenticated;
+create function public.record_creator() returns trigger language plpgsql security definer set search_path='' as $$
+begin insert into public.ownership values(new.id,auth.uid());return new;end $$;
+create trigger capture_creator after insert on public.designs for each row execute function public.record_creator();
+alter table public.requests add column status text not null default 'pending';
+create function public.my_work() returns jsonb language sql security definer set search_path='' as $$
+select jsonb_build_object(
+'mine',(select jsonb_object_agg(d.id,d.status) from public.designs d join public.ownership o on o.design=d.id where o.creator=auth.uid()),
+'groups',(select jsonb_agg(collective) from public.delegates where member=auth.uid()),
+'designs',(select jsonb_agg(d) from public.designs d join public.delegates g using(collective) join public.ownership o on o.design=d.id where g.member=auth.uid() and o.creator<>auth.uid() and d.status='pending'),
+'requests',(select jsonb_agg((to_jsonb(r)-'contact'-'buyer')||jsonb_build_object('title',d.title,'collective',d.collective)) from public.requests r join public.designs d on d.id=r.design_id join public.delegates g using(collective) where g.member=auth.uid() and r.buyer<>auth.uid() and r.status='pending' and d.status='approved'));
+$$;
+create function public.decide(target_id uuid,kind text,accept boolean) returns void language plpgsql security definer set search_path='' as $$
+declare v text:=case when accept then 'approved' else 'rejected' end;
+begin
+if kind='design' then
+update public.designs d set status=v from public.delegates g,public.ownership o where d.id=target_id and d.status='pending' and o.design=d.id and o.creator<>auth.uid() and g.collective=d.collective and g.member=auth.uid();
+elsif kind='request' then
+update public.requests r set status=v from public.designs d,public.delegates g where r.id=target_id and r.design_id=d.id and r.status='pending' and d.status='approved' and r.buyer<>auth.uid() and g.collective=d.collective and g.member=auth.uid();
+else raise exception 'invalid';end if;
+if not found then raise exception 'unavailable';end if;
+insert into public.decisions(target,reviewer,verdict) values(target_id,auth.uid(),v);
+end $$;
+revoke all on function public.my_work(),public.decide(uuid,text,boolean) from public,anon;
+grant execute on function public.my_work(),public.decide(uuid,text,boolean) to authenticated;

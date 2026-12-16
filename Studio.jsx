@@ -1,0 +1,252 @@
+import React, { useState } from "react";
+import { client } from "./Buyer";
+import { save } from "./store";
+import { estimate } from "./pricing";
+const labels = {
+  approved: "Aprobado",
+  rejected: "Rechazado",
+  pending: "En revisión",
+};
+export function Studio({
+  user,
+  work,
+  items,
+  open,
+  select,
+  retry,
+  notice,
+  online,
+}) {
+  function edit(d) {
+    select(d);
+    open("edit");
+  }
+  return (
+    <>
+      <small>TALLER · {online ? "EN LÍNEA" : "SIN SEÑAL"}</small>
+      <h2>Mis diseños</h2>
+      <div className="quote">
+        <h3>Crea desde tu comunidad</h3>
+        <p>
+          Guarda fotos e historias aquí, incluso sin señal. Tú decides cuándo
+          enviarlas.
+        </p>
+        <button
+          className="pill fire"
+          onClick={() =>
+            edit({
+              id: crypto.randomUUID(),
+              owner: user?.id,
+              technique: "Bordado",
+              story: "",
+              voice_permission: false,
+            })
+          }
+        >
+          + Registrar diseño
+        </button>
+      </div>
+      {items.map((d) => (
+        <div className="entry" key={d.id}>
+          {d.photo && <img src={d.photo} alt="" />}
+          <div>
+            {d.title || "Sin título"}
+            <br />
+            <small>
+              {work.mine?.[d.id] === "approved"
+                ? "Publicado"
+                : labels[work.mine?.[d.id]] || d.state}
+            </small>
+          </div>
+          {!work.mine?.[d.id] && d.state !== "En revisión" && (
+            <>
+              <button onClick={() => edit(d)}>Editar</button>
+              {d.state === "Pendiente" && (
+                <button
+                  onClick={() => {
+                    select(d);
+                    open("authorize");
+                  }}
+                >
+                  Autorizar
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      ))}
+      <p>
+        {notice ||
+          "Los borradores se guardan solo en este navegador. Evita usar equipos compartidos."}
+      </p>
+      <fieldset>
+        <button className="pill" onClick={() => open("account")}>
+          {user ? "Mi cuenta" : "Iniciar sesión o registrarme"}
+        </button>
+        <button className="pill" onClick={retry}>
+          Actualizar
+        </button>
+      </fieldset>
+      <p>
+        <button onClick={() => open("panel")}>Autorización colectiva →</button>
+      </p>
+    </>
+  );
+}
+export function Authorize({ item, user, online, done, open }) {
+  const [busy, set] = useState(false),
+    [error, msg] = useState("");
+  async function upload() {
+    set(true);
+    try {
+      const { owner, state, ...data } = item;
+      if (owner && owner !== user.id) throw Error();
+      if (!data.voice_permission) data.voice = null;
+      const { error } = await client.from("designs").insert(data);
+      if (error && error.code !== "23505") throw error;
+      if (error) {
+        const result = await client.rpc("my_work");
+        if (!result.data?.mine?.[item.id]) throw error;
+      }
+      await save({ ...item, owner: user.id, state: "En revisión" });
+      done();
+    } catch {
+      msg(
+        "No se pudo confirmar el envío. Conservamos el anuncio en este dispositivo.",
+      );
+      set(false);
+    }
+  }
+  return (
+    <>
+      <small>{online ? "CONEXIÓN DISPONIBLE" : "SIN SEÑAL"}</small>
+      <h2>¿Autorizar publicación?</h2>
+      {item.photo && <img className="wide" src={item.photo} alt={item.title} />}
+      <h3>{item.title}</h3>
+      <p>
+        {item.collective} · {item.region}
+      </p>
+      <p>
+        Primero se enviará a revisión colectiva. Solo aparecerá en el catálogo
+        si se aprueba.{" "}
+        {item.voice_permission
+          ? "Se incluirá el audio."
+          : "El audio quedará privado."}
+      </p>
+      {!online ? (
+        <p>Te avisaremos cuando vuelva la conexión.</p>
+      ) : user ? (
+        <button disabled={busy} className="pill fire" onClick={upload}>
+          {busy ? "Enviando…" : "Autorizar envío a revisión"}
+        </button>
+      ) : (
+        <button className="pill fire" onClick={() => open("loginUpload")}>
+          Iniciar sesión para enviar
+        </button>
+      )}
+      <p role="alert">{error}</p>
+      <button disabled={busy} onClick={() => open("studio")}>
+        Ahora no
+      </button>
+    </>
+  );
+}
+export function Panel({ work, retry }) {
+  const [busy, set] = useState(false),
+    [message, msg] = useState("");
+  async function decide(row, kind, accept) {
+    if (
+      !confirm(
+        (accept ? "Aprobar" : "Rechazar") +
+          " «" +
+          row.title +
+          "»" +
+          (row.company ? " para " + row.company : "") +
+          "?",
+      )
+    )
+      return;
+    set(true);
+    const { error } = await client.rpc("decide", {
+      target_id: row.id,
+      kind,
+      accept,
+    });
+    msg(
+      error
+        ? "No se pudo registrar. Actualiza el panel."
+        : "Decisión registrada.",
+    );
+    await retry();
+    set(false);
+  }
+  return (
+    <>
+      <h2>Autorización colectiva</h2>
+      <p>
+        {work.groups?.join(" · ") ||
+          "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
+      </p>
+      <p role="status">{message}</p>
+      {work.groups &&
+        [
+          ["design", "Obras para el catálogo", work.designs],
+          ["request", "Usos comerciales", work.requests],
+        ].map(([kind, title, rows]) => (
+          <div key={kind}>
+            <h3>{title}</h3>
+            {!rows?.length && <p>Sin pendientes</p>}
+            {rows?.map((r) => (
+              <div className="quote" key={r.id}>
+                <small>{r.collective}</small>
+                <h3>{r.title}</h3>
+                {kind === "design" ? (
+                  <>
+                    <img className="wide" src={r.photo} alt={r.title} />
+                    <p>
+                      {r.technique} · {r.region}
+                    </p>
+                    <p>{r.story}</p>
+                    {r.voice && <audio controls src={r.voice} />}
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      {r.company} · {r.profile} · {r.sector}
+                    </p>
+                    <p>
+                      {r.units} prendas · {r.months} meses · {r.territory}
+                    </p>
+                    <p>{r.purpose}</p>
+                    <p>
+                      {estimate(r)
+                        ? "Estimado S/ " + estimate(r)
+                        : "Por cotizar"}{" "}
+                      · Sin licencia emitida
+                    </p>
+                  </>
+                )}
+                <fieldset disabled={busy}>
+                  <button
+                    className="pill dark"
+                    onClick={() => decide(r, kind, true)}
+                  >
+                    Aprobar
+                  </button>
+                  <button
+                    className="pill"
+                    onClick={() => decide(r, kind, false)}
+                  >
+                    Rechazar
+                  </button>
+                </fieldset>
+              </div>
+            ))}
+          </div>
+        ))}
+      <button className="pill" onClick={retry}>
+        Actualizar
+      </button>
+    </>
+  );
+}
