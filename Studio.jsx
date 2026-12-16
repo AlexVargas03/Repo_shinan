@@ -1,3 +1,4 @@
+import { canSend, payload, uploadError } from "./publication";
 import React, { useState } from "react";
 import { client } from "./Buyer";
 import { save } from "./store";
@@ -48,20 +49,27 @@ export function Studio({
       </div>
       {items.map((d) => (
         <div className="entry" key={d.id}>
-          {d.photo && <img src={d.photo} alt="" />}
+          {d.cultural !== "red" && d.photo && <img src={d.photo} alt="" />}
           <div>
             {d.title || "Sin título"}
             <br />
             <small>
               {work.mine?.[d.id] === "approved"
                 ? "Publicado"
-                : labels[work.mine?.[d.id]] || d.state}
+                : labels[work.mine?.[d.id]] ||
+                  (d.cultural === "red"
+                    ? "Rojo · Privado"
+                    : d.cultural === "yellow"
+                      ? "Amarillo · Privado"
+                      : d.state === "Pendiente" && !canSend(d)
+                        ? "Editar para clasificar"
+                        : d.state)}
             </small>
           </div>
           {!work.mine?.[d.id] && d.state !== "En revisión" && (
             <>
               <button onClick={() => edit(d)}>Editar</button>
-              {d.state === "Pendiente" && (
+              {d.state === "Pendiente" && canSend(d) && (
                 <button
                   onClick={() => {
                     select(d);
@@ -99,21 +107,20 @@ export function Authorize({ item, user, online, done, open }) {
   async function upload() {
     set(true);
     try {
-      const { owner, state, ...data } = item;
-      if (owner && owner !== user.id) throw Error();
-      if (!data.voice_permission) data.voice = null;
-      const { error } = await client.from("designs").insert(data);
-      if (error && error.code !== "23505") throw error;
+      if (item.owner && item.owner !== user.id) throw { code: "42501" };
+      const { error, status } = await client
+        .from("designs")
+        .insert(payload(item))
+        .abortSignal(AbortSignal.timeout(35000));
+      if (error && error.code !== "23505") throw { ...error, status };
       if (error) {
         const result = await client.rpc("my_work");
         if (!result.data?.mine?.[item.id]) throw error;
       }
       await save({ ...item, owner: user.id, state: "En revisión" });
       done();
-    } catch {
-      msg(
-        "No se pudo confirmar el envío. Conservamos el anuncio en este dispositivo.",
-      );
+    } catch (e) {
+      msg(uploadError(e));
       set(false);
     }
   }
@@ -133,7 +140,18 @@ export function Authorize({ item, user, online, done, open }) {
           ? "Se incluirá el audio."
           : "El audio quedará privado."}
       </p>
-      {!online ? (
+      {!canSend(item) ? (
+        <div className="quote">
+          <p>
+            Este anuncio se preparó antes del semáforo cultural. Confirma la
+            clasificación que comunicó tu comunidad. Conservamos tu foto y tus
+            datos.
+          </p>
+          <button className="pill dark" onClick={() => open("edit")}>
+            Revisar clasificación
+          </button>
+        </div>
+      ) : !online ? (
         <p>Te avisaremos cuando vuelva la conexión.</p>
       ) : user ? (
         <button disabled={busy} className="pill fire" onClick={upload}>
@@ -145,6 +163,11 @@ export function Authorize({ item, user, online, done, open }) {
         </button>
       )}
       <p role="alert">{error}</p>
+      {error && (
+        <p>
+          <button onClick={() => open("account")}>Mi cuenta</button>
+        </p>
+      )}
       <button disabled={busy} onClick={() => open("studio")}>
         Ahora no
       </button>
@@ -198,7 +221,12 @@ export function Panel({ work, retry }) {
             {!rows?.length && <p>Sin pendientes</p>}
             {rows?.map((r) => (
               <div className="quote" key={r.id}>
-                <small>{r.collective}</small>
+                <small>
+                  {r.collective} ·{" "}
+                  {kind === "design"
+                    ? "Verde declarado · verificar permiso"
+                    : "Solicitud de uso"}
+                </small>
                 <h3>{r.title}</h3>
                 {kind === "design" ? (
                   <>

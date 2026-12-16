@@ -86,7 +86,8 @@ export default function Editor({ initial, done }) {
         !d.title?.trim() ||
         !d.collective?.trim() ||
         !d.region?.trim() ||
-        !d.consent)
+        !d.consent ||
+        d.cultural !== "green")
     )
       return msg(
         "Completa los campos, añade una foto y confirma la autorización.",
@@ -112,6 +113,25 @@ export default function Editor({ initial, done }) {
       <p>
         Guarda un borrador privado en este equipo. Evita incluir motivos
         sagrados o restringidos.
+      </p>
+      <label>
+        Semáforo cultural
+        <select
+          value={d.cultural || ""}
+          onChange={(e) => patch({ cultural: e.target.value, consent: false })}
+        >
+          <option value="">Elige la clasificación de la comunidad</option>
+          <option value="green">Verde · Uso comercial autorizado</option>
+          <option value="yellow">Amarillo · Permiso pendiente</option>
+          <option value="red">Rojo · Sagrado o restringido</option>
+        </select>
+      </label>
+      <p className={"signal " + d.cultural} role="status">
+        {d.cultural === "green"
+          ? "Verde · Puedes solicitar la revisión del catálogo."
+          : d.cultural === "red"
+            ? "Rojo · Solo en este dispositivo. Evita registrar material sagrado."
+            : "Pendiente · Puedes guardar un borrador privado mientras consultas a la comunidad."}
       </p>
       <label className="upload">
         {d.photo ? <img src={d.photo} alt="Vista previa" /> : <ImagePlus />}{" "}
@@ -186,7 +206,8 @@ export default function Editor({ initial, done }) {
       <label>
         <input
           type="checkbox"
-          checked={!!d.consent}
+          disabled={d.cultural !== "green"}
+          checked={!!d.consent && d.cultural === "green"}
           required
           onChange={(e) => patch({ consent: e.target.checked })}
         />{" "}
@@ -199,7 +220,9 @@ export default function Editor({ initial, done }) {
         <button type="button" className="pill" onClick={() => store(false)}>
           Guardar borrador
         </button>
-        <button className="pill dark">Preparar publicación</button>
+        <button disabled={d.cultural !== "green"} className="pill dark">
+          Preparar publicación
+        </button>
       </fieldset>
     </form>
   );

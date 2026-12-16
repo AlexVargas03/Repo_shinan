@@ -633,3 +633,17 @@ dialog section section {
 dialog:has(.entry) {
   width: min(94%, 660px);
 }
+.signal {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #fff1cf;
+  color: #68450e;
+}
+.signal.green {
+  background: #e0f1e4;
+  color: #215838;
+}
+.signal.red {
+  background: #fce4df;
+  color: #872a20;
+}

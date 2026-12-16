@@ -175,7 +175,7 @@ function App() {
       note("");
     } catch {
       note(
-        "Sin conexión al servidor. Volveremos a intentar la sincronización.",
+        "No se pudo actualizar el catálogo o el estado de revisión. Tus borradores siguen en este navegador.",
       );
     }
   }
@@ -543,9 +543,10 @@ function App() {
           {page === "edit" && (
             <Editor
               initial={{ ...item, owner: item.owner || user?.id }}
-              done={() => {
-                open("studio");
-                refresh();
+              done={(prepared) => {
+                if (prepared)
+                  defer((ids) => ids.filter((id) => id !== item.id));
+                refresh().then(() => open("studio"));
               }}
             />
           )}
@@ -556,4 +557,6 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(<App />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js");
+  navigator.serviceWorker
+    .register("/sw.js", { updateViaCache: "none" })
+    .catch(() => console.warn("Modo offline no disponible"));
