@@ -8,7 +8,7 @@ const encode = (b) =>
     r.onerror = bad;
     r.readAsDataURL(b);
   });
-export default function Editor({ initial, done }) {
+export default function Editor({ initial, done, teams = [] }) {
   const [d, update] = useState(initial),
     [error, msg] = useState(""),
     [busy, wait] = useState(false),
@@ -151,6 +151,7 @@ export default function Editor({ initial, done }) {
         <label key={k}>
           {l}
           <input
+            list={k === "collective" ? "communities" : undefined}
             maxLength={n}
             value={d[k] || ""}
             onChange={(e) => patch({ [k]: e.target.value })}
@@ -159,6 +160,13 @@ export default function Editor({ initial, done }) {
         </label>
       ))}
       <label>
+        <datalist id="communities">
+          {(teams || [])
+            .filter((t) => t.state === "approved")
+            .map((t) => (
+              <option key={t.name}>{t.name}</option>
+            ))}
+        </datalist>
         Técnica
         <select
           value={d.technique}

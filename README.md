@@ -41,3 +41,13 @@ En Mis solicitudes, abrir Revisar contrato de prueba, revisar el alcance, acepta
 El enlace /?licencia=UUID muestra estado y fechas sin sesión. Para muestras se oculta la empresa. En solicitudes de obras publicadas el nombre empresarial es público con aceptación explícita. Se excluyen contacto, propósito, importes y datos de cuenta. El código de licencia es distinto del QR de origen.
 
 El panel colectivo resume importes de prueba por colectivo y separa 80 % y 20 %. Las muestras se suman aparte en el historial privado del comprador. Ningún registro representa fondos disponibles, firma electrónica ni licencia legalmente exigible. Antes de producción se requieren identidad verificada, revisión jurídica, proveedor de pagos con confirmación de transacciones y conciliación de desembolsos.
+
+## Comunidades y perfiles
+
+En una base nueva ejecutar schema.sql y después community.sql. El perfil en Mi cuenta cambia el panel inicial, sin conceder permisos. El registro de demostración crea un colectivo con identificador único y delegación limitada al fundador. Para colectivos reales, verificar el mandato fuera de la plataforma antes de registrar al representante en delegates. El correo sin confirmar no demuestra identidad.
+
+El artesano solicita ingreso y el representante admite o rechaza. La publicación directa está desactivada por defecto. Si se habilita, se aplica a nuevos envíos autorizados de integrantes admitidos. Obras en tu cuenta permite vincular a la comunidad una obra pendiente con autoría registrada. Nunca se asignan automáticamente obras antiguas sin autor conocido.
+
+En una solicitud de una obra publicada, approve_quote registra la primera autorización y el importe. La persona autora acepta o rechaza desde el taller con author_reply. Sin ambas aprobaciones, simulate_checkout no se habilita. Las cuentas de autoría, representación y compra deben ser distintas. El pago sigue siendo una simulación. Las muestras demo0 a demo5 mantienen el circuito individual de práctica.
+
+Los paneles se actualizan con la app abierta cada 30 segundos o al pulsar Actualizar. Los avisos son internos. Para ensayar se recomienda utilizar tres perfiles de navegador y una obra propia de ejemplo. Nunca subir archivos de credenciales.

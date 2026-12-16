@@ -64,7 +64,13 @@ export function Account({ user, done }) {
         );
         return;
       }
-      if (data.session) done(data.user);
+      if (data.session) {
+        if (signup && mode === "representative") {
+          const result = await client.auth.updateUser({ data: { mode } });
+          if (result.data.user) return done(result.data.user);
+        }
+        done(data.user);
+      }
     } catch {
       msg("Comprueba tu conexión.");
     } finally {
@@ -97,7 +103,10 @@ export function Account({ user, done }) {
           Quiero
           <select value={mode} onChange={(e) => chooseMode(e.target.value)}>
             <option value="buyer">Comprar · Cotizar diseños</option>
-            <option value="creator">Publicar · Crear diseños</option>
+            <option value="creator">Publicar · Artesano</option>
+            <option value="representative">
+              Representar · Gestionar comunidad
+            </option>
           </select>
         </label>
       )}
@@ -206,6 +215,12 @@ export function Quote({ item, user, done }) {
         contact: user.email,
         ...(item.demo ? { sample: item.id } : { design_id: item.id }),
       });
+      if (error?.message === "separate_buyer") {
+        msg(
+          "La empresa compradora debe ser independiente de la autoría y la representación.",
+        );
+        return;
+      }
       if (error?.message === "sector_blocked") {
         reload();
         msg(
@@ -322,7 +337,7 @@ export function Quote({ item, user, done }) {
         <p>
           {item.demo
             ? "Simulación guardada en tu cuenta. No se envía a la comunidad."
-            : "La comunidad debe autorizar la empresa y el uso antes del pago."}{" "}
+            : "El representante y la persona autora deben autorizar este uso. El nombre de empresa aparecerá en el QR si simulas el pago."}{" "}
           Esta estimación no otorga derechos.
         </p>
         {user && (
@@ -391,7 +406,9 @@ export function History({ user, all }) {
                     ? "Licencia simulada"
                     : "Uso aprobado",
                   rejected: "Solicitud rechazada",
-                  pending: "En revisión",
+                  pending: r.agreed_fee
+                    ? "Representante aprobó · Falta autoría"
+                    : "En revisión del colectivo",
                 }[r.status]}{" "}
             ·{" "}
             {r.created_at && new Date(r.created_at).toLocaleDateString("es-PE")}
@@ -403,7 +420,11 @@ export function History({ user, all }) {
             <br />
             {r.purpose}
           </p>
-          {!r.agreed_fee && <Result data={r} />}
+          {r.agreed_fee ? (
+            <p>Importe acordado · S/ {r.agreed_fee}</p>
+          ) : (
+            <Result data={r} />
+          )}
           <Billing
             key={r.simulated_code || r.id}
             client={client}

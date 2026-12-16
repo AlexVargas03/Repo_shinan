@@ -1,3 +1,4 @@
+import { Community } from "./Community";
 import { passportPath } from "./passport";
 import { RulesEditor } from "./Restrictions";
 import { canSend, payload, uploadError } from "./publication";
@@ -28,6 +29,7 @@ export function Studio({
     <>
       <small>TALLER · {online ? "EN LÍNEA" : "SIN SEÑAL"}</small>
       <h2>Mis diseños</h2>
+      <Community user={user} work={work} retry={retry} />
       <div className="quote">
         <h3>Crea desde tu comunidad</h3>
         <p>
@@ -40,6 +42,8 @@ export function Studio({
             edit({
               id: crypto.randomUUID(),
               owner: user?.id,
+              collective:
+                work.teams?.find((t) => t.state === "approved")?.name || "",
               technique: "Bordado",
               story: "",
               voice_permission: false,
@@ -106,7 +110,11 @@ export function Studio({
     </>
   );
 }
-export function Authorize({ item, user, online, done, open }) {
+export function Authorize({ item, user, online, done, open, work }) {
+  const teams = (work.teams || []).filter((t) => t.state === "approved");
+  const [selected, pick] = useState("");
+  const group = teams.find((t) => t.name === (selected || item.collective));
+
   const [busy, set] = useState(false),
     [error, msg] = useState("");
   async function upload() {
@@ -115,17 +123,26 @@ export function Authorize({ item, user, online, done, open }) {
       if (item.owner && item.owner !== user.id) throw { code: "42501" };
       const { error, status } = await client
         .from("designs")
-        .insert(payload(item))
+        .insert(payload({ ...item, collective: group.name }))
         .abortSignal(AbortSignal.timeout(35000));
       if (error && error.code !== "23505") throw { ...error, status };
       if (error) {
         const result = await client.rpc("my_work");
         if (!result.data?.mine?.[item.id]) throw error;
       }
-      await save({ ...item, owner: user.id, state: "En revisión" });
+      await save({
+        ...item,
+        collective: group.name,
+        owner: user.id,
+        state: "En revisión",
+      });
       done();
     } catch (e) {
-      msg(uploadError(e));
+      msg(
+        e.message === "membership_required"
+          ? "Revisa tu membresía antes de publicar."
+          : uploadError(e),
+      );
       set(false);
     }
   }
@@ -139,12 +156,29 @@ export function Authorize({ item, user, online, done, open }) {
         {item.collective} · {item.region}
       </p>
       <p>
-        Primero se enviará a revisión colectiva. Solo aparecerá en el catálogo
-        si se aprueba.{" "}
+        {group?.direct
+          ? "La obra verde aparecerá directamente en el catálogo público. "
+          : "El colectivo revisará la obra antes de publicarla. "}
         {item.voice_permission
           ? "Se incluirá el audio."
           : "El audio quedará privado."}
       </p>
+      {user && (
+        <label>
+          Comunidad de publicación
+          <select
+            value={group?.name || ""}
+            onChange={(e) => pick(e.target.value)}
+          >
+            <option disabled value="">
+              Elige tu comunidad
+            </option>
+            {teams.map((t) => (
+              <option key={t.name}>{t.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {!canSend(item) ? (
         <div className="quote">
           <p>
@@ -158,9 +192,19 @@ export function Authorize({ item, user, online, done, open }) {
         </div>
       ) : !online ? (
         <p>Te avisaremos cuando vuelva la conexión.</p>
+      ) : user && !group ? (
+        <p>
+          {teams.length
+            ? "Selecciona la comunidad que autorizó este diseño."
+            : "Primero solicita ingreso en Mi taller. Tu anuncio seguirá guardado."}
+        </p>
       ) : user ? (
         <button disabled={busy} className="pill fire" onClick={upload}>
-          {busy ? "Enviando…" : "Autorizar envío a revisión"}
+          {busy
+            ? "Enviando…"
+            : group?.direct
+              ? "Autorizar publicación directa"
+              : "Autorizar envío a revisión"}
         </button>
       ) : (
         <button className="pill fire" onClick={() => open("loginUpload")}>
@@ -182,7 +226,7 @@ export function Authorize({ item, user, online, done, open }) {
 const Statement = React.lazy(() =>
   import("./License").then((m) => ({ default: m.Statement })),
 );
-export function Panel({ work, retry }) {
+export function Panel({ work, retry, user, open }) {
   const [fees, change] = useState({});
   const [lists, setLists] = useState({});
   const blocked = (r) => lists[r.collective]?.includes(r.sector);
@@ -226,6 +270,14 @@ export function Panel({ work, retry }) {
   return (
     <>
       <h2>Autorización colectiva</h2>
+      {user && (
+        <button className="pill" onClick={() => open("account")}>
+          Mi cuenta
+        </button>
+      )}
+      {user?.user_metadata?.mode === "representative" && (
+        <Community user={user} work={work} retry={retry} rep />
+      )}
       <p>
         {work.groups?.join(" · ") ||
           "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
@@ -287,7 +339,8 @@ export function Panel({ work, retry }) {
                         type="number"
                         min="1"
                         max="10000000"
-                        value={fees[r.id] ?? estimate(r) ?? ""}
+                        disabled={!!r.agreed_fee}
+                        value={r.agreed_fee ?? fees[r.id] ?? estimate(r) ?? ""}
                         onChange={(e) =>
                           change({ ...fees, [r.id]: e.target.value })
                         }
@@ -301,6 +354,12 @@ export function Panel({ work, retry }) {
                     </p>
                   </>
                 )}
+                {r.agreed_fee && (
+                  <p className="signal green">
+                    Aprobado por el representante. Falta la decisión de la
+                    autora.
+                  </p>
+                )}
                 {kind === "request" && blocked(r) && (
                   <p className="signal red">
                     Sector vetado. Esta solicitud no puede aprobarse.
@@ -311,7 +370,9 @@ export function Panel({ work, retry }) {
                     className="pill dark"
                     disabled={
                       kind === "request" &&
-                      (!Array.isArray(lists[r.collective]) || blocked(r))
+                      (!!r.agreed_fee ||
+                        !Array.isArray(lists[r.collective]) ||
+                        blocked(r))
                     }
                     onClick={() => decide(r, kind, true)}
                   >

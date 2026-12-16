@@ -1,3 +1,4 @@
+import { homeFor, Profile } from "./Community";
 import { passportPath } from "./passport";
 import { QrCode } from "lucide-react";
 import { client } from "./Buyer";
@@ -99,13 +100,14 @@ const norm = (s) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-function Modal({ children, close }) {
+function Modal({ children, close, panel }) {
   const ref = useRef();
   useEffect(() => {
     ref.current.showModal();
   }, []);
   return (
     <dialog
+      className={panel ? "dashboard " + panel : ""}
       ref={ref}
       onCancel={close}
       onClick={(e) => {
@@ -117,6 +119,17 @@ function Modal({ children, close }) {
         <button className="circle close" onClick={close} aria-label="Cerrar">
           <X />
         </button>
+        {panel && (
+          <div className="panelRibbon">
+            {
+              {
+                studio: "Taller artesanal",
+                licenses: "Espacio empresarial",
+                panel: "Consejo de la comunidad",
+              }[panel]
+            }
+          </div>
+        )}
         {children}
       </section>
     </dialog>
@@ -158,7 +171,7 @@ function App() {
     }
   }, [pending?.id, online, page]);
   useEffect(() => {
-    if (user?.user_metadata?.mode === "creator" && !page) open("studio");
+    if (user && !page && homeFor(user) !== "licenses") open(homeFor(user));
   }, [user?.id]);
   async function refresh() {
     own(await local());
@@ -172,7 +185,9 @@ function App() {
       if (navigator.onLine && user) {
         const { data, error } = await client.rpc("my_work");
         if (error) throw error;
-        setWorkspace({ ...data, uid: user.id });
+        const f = await client.rpc("family_work");
+        if (f.error) throw f.error;
+        setWorkspace({ ...data, ...f.data, uid: user.id });
       }
       await refresh();
       note("");
@@ -186,7 +201,9 @@ function App() {
     retry();
     addEventListener("online", retry);
     addEventListener("offline", retry);
-    const id = setInterval(retry, 90000);
+    const id = setInterval(() => {
+      if (!document.hidden && navigator.onLine) retry();
+    }, 30000);
     return () => {
       clearInterval(id);
       removeEventListener("online", retry);
@@ -227,14 +244,109 @@ function App() {
     like(a);
     localStorage.fav = JSON.stringify(a);
   }
+  const mode = user?.user_metadata?.mode;
+  const [news, notify] = useState("");
+  const previous = useRef({});
+  useEffect(() => {
+    if (!user || !work.uid) {
+      notify("");
+      previous.current = {};
+      return;
+    }
+    const events = [
+      ...(work.teams || [])
+        .filter((t) => t.state)
+        .map((t) => [
+          "team" + t.name,
+          t.state,
+          t.name +
+            " · " +
+            {
+              approved: "Ingreso aprobado",
+              rejected: "Ingreso rechazado",
+              pending: "Ingreso solicitado",
+            }[t.state],
+        ]),
+      ...(work.pieces || []).map((d) => [
+        "piece" + d.id,
+        d.status,
+        d.title +
+          " · " +
+          {
+            approved: "Publicado",
+            pending: "En revisión",
+            rejected: "Rechazado",
+          }[d.status],
+      ]),
+      ...(work.offers || []).map((o) => [
+        "offer" + o.id,
+        o.status,
+        o.title +
+          " · " +
+          (o.status === "pending"
+            ? "Revisa el uso solicitado por " + o.company
+            : "Decisión registrada"),
+      ]),
+      ...(work.orders || []).map((o) => [
+        "order" + o.id,
+        o.status + o.fee,
+        o.status === "pending"
+          ? o.fee
+            ? "Falta la autorización de la autora"
+            : "Solicitud recibida"
+          : o.status === "approved"
+            ? "Uso aprobado por ambas partes"
+            : "Uso rechazado",
+      ]),
+      ...(work.people || []).map((m) => [
+        "member" + m.person + m.community,
+        m.state,
+        m.alias +
+          " · " +
+          (m.state === "pending"
+            ? "Solicita ingresar"
+            : "Membresía actualizada"),
+      ]),
+      ...(work.requests || []).map((r) => [
+        "request" + r.id,
+        r.agreed_fee || "new",
+        r.title +
+          " · " +
+          (r.agreed_fee
+            ? "Falta autorización de autoría"
+            : "Solicitud de " + r.company),
+      ]),
+    ];
+    const changed = events.filter(([k, v]) => previous.current[k] !== v);
+    if (previous.current.ready && changed.length)
+      notify(changed.map((x) => x[2]).join(" / "));
+    previous.current = { ready: true, ...Object.fromEntries(events) };
+  }, [work.uid, workspace, user?.id]);
+
+  const dest = homeFor(user);
+  const alerts =
+    dest === "panel"
+      ? [
+          ...(work.people || []).filter((m) => m.state === "pending"),
+          ...(work.requests || []).filter((r) => !r.agreed_fee),
+          ...(work.designs || []),
+        ].length
+      : dest === "studio"
+        ? (work.offers || []).filter((r) => r.status === "pending").length
+        : (work.orders || []).filter((r) => r.status !== "pending" || r.fee)
+            .length;
   const nav = (
     <>
       <button onClick={() => explore()} className="active">
         Explorar
       </button>
       <button onClick={() => open("about")}>Cómo funciona</button>
-      <button onClick={() => open(work.groups ? "panel" : "licenses")}>
-        {work.groups ? "Revisión colectiva" : "Mis solicitudes"}
+      <button onClick={() => open(mode === "creator" ? "panel" : "licenses")}>
+        {mode === "buyer" || !user
+          ? "Mis solicitudes"
+          : mode === "representative"
+            ? "Mis solicitudes"
+            : "Comunidad"}
       </button>
     </>
   );
@@ -255,11 +367,19 @@ function App() {
               <Heart fill={only ? "currentColor" : "none"} />
               {fav.length || ""}
             </button>
-            <button className="pill dark" onClick={() => open("studio")}>
+            <button
+              className="pill dark"
+              onClick={() => open(user ? dest : "studio")}
+            >
               <UserRound />
-              {user?.user_metadata?.mode === "creator"
-                ? "Mi taller"
+              {user
+                ? {
+                    panel: "Comunidad",
+                    studio: "Mi taller",
+                    licenses: "Mis compras",
+                  }[dest]
                 : "Mi espacio"}
+              {alerts > 0 && <span className="badge">{alerts}</span>}
             </button>
             <button
               className="mobile"
@@ -274,6 +394,46 @@ function App() {
       {!online && (
         <aside>
           <WifiOff /> Sin conexión · Puedes guardar diseños en este dispositivo
+        </aside>
+      )}
+      {user && (
+        <div className="rolebar">
+          <div className="wrap">
+            <button onClick={() => open("account")}>
+              {user.user_metadata?.display_name || "Mi perfil"} ·{" "}
+              {
+                {
+                  panel: "Representante",
+                  studio: "Artesano",
+                  licenses: "Empresa",
+                }[dest]
+              }
+            </button>
+            <button
+              onClick={() => {
+                retry();
+                open(dest);
+              }}
+              aria-live="polite"
+            >
+              {alerts
+                ? alerts +
+                  (dest === "licenses"
+                    ? alerts === 1
+                      ? " solicitud actualizada"
+                      : " solicitudes actualizadas"
+                    : alerts === 1
+                      ? " pendiente"
+                      : " pendientes")
+                : "Abrir panel"}{" "}
+              →
+            </button>
+          </div>
+        </div>
+      )}
+      {news && user && (
+        <aside role="status">
+          {news} <button onClick={() => notify("")}>Cerrar aviso</button>
         </aside>
       )}
       <main>
@@ -360,7 +520,9 @@ function App() {
                   <img src={d.photo} alt={d.technique + " · " + d.title} />
                   <small>
                     {d.technique} · {d.region}
-                    {d.demo ? " · Demo" : ""}
+                    {d.demo || d.collective?.startsWith("Demo ·")
+                      ? " · Demo"
+                      : ""}
                   </small>
                   <h3>
                     {d.title}
@@ -394,11 +556,17 @@ function App() {
         </section>
       </main>
       <footer className="wrap">
-        SHINAN · Las piezas demo son ilustraciones generadas con IA, sin
-        atribución ni derechos comerciales.
+        SHINAN · Las seis muestras iniciales son ilustraciones generadas con IA,
+        sin atribución ni derechos comerciales.
       </footer>
       {page && (
-        <Modal key={page} close={() => open("")}>
+        <Modal
+          panel={
+            user && ["studio", "licenses", "panel"].includes(page) ? page : null
+          }
+          key={page}
+          close={() => open("")}
+        >
           {page === "menu" && (
             <div className="stack">
               <button onClick={() => open("account")}>
@@ -418,8 +586,9 @@ function App() {
               </p>
               <h3>02 · Comparte</h3>
               <p>
-                Con autorización, envía tu obra a revisión. Cuando vuelvas a
-                abrir SHINAN con internet podrás autorizar cada envío.
+                Al volver la señal, confirma cada envío. Tu colectivo decide si
+                admite la publicación directa de obras verdes. El uso comercial
+                requiere aprobación del representante y de la autora.
               </p>
               <h3>03 · Colabora</h3>
               <p>
@@ -493,14 +662,8 @@ function App() {
           {page === "account" && (
             <>
               <h2>Mi cuenta</h2>
-              <Account
-                user={user}
-                done={(u) =>
-                  open(
-                    u.user_metadata?.mode === "creator" ? "studio" : "licenses",
-                  )
-                }
-              />
+              {user && <Profile user={user} open={open} />}
+              <Account user={user} done={(u) => open(homeFor(u))} />
               {user && (
                 <p>
                   <button onClick={() => open("licenses")}>
@@ -513,12 +676,19 @@ function App() {
           {page === "licenses" && (
             <>
               <small>ESPACIO DE COMPRA</small>
+              <button className="pill" onClick={retry}>
+                Actualizar
+              </button>
               <h2>Mis solicitudes</h2>
               <p>
                 Consulta tus cotizaciones y sigue la decisión de cada comunidad.
               </p>
               {user ? (
-                <History key={user.id} user={user} all={all} />
+                <History
+                  key={user.id + JSON.stringify(work.orders)}
+                  user={user}
+                  all={all}
+                />
               ) : (
                 <Account done={() => {}} />
               )}
@@ -529,14 +699,22 @@ function App() {
               </p>
             </>
           )}
+          {news && user && (
+            <p role="status" className="signal green">
+              {news} <button onClick={() => notify("")}>Cerrar aviso</button>
+            </p>
+          )}
           {page === "studio" && (
             <Studio
               {...{ user, work, items, open, select, retry, notice, online }}
             />
           )}
-          {page === "panel" && <Panel work={work} retry={retry} />}
+          {page === "panel" && (
+            <Panel work={work} retry={retry} user={user} open={open} />
+          )}
           {page === "authorize" && (
             <Authorize
+              work={work}
               item={item}
               user={user}
               online={online}
@@ -551,6 +729,7 @@ function App() {
           {page === "edit" && (
             <React.Suspense fallback={<p>Abriendo taller…</p>}>
               <Editor
+                teams={work.teams}
                 initial={{ ...item, owner: item.owner || user?.id }}
                 done={(prepared) => {
                   if (prepared)
