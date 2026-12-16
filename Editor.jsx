@@ -150,17 +150,6 @@ export default function Editor({ initial, done }) {
         </select>
       </label>
       <label>
-        Licencia anual propuesta (S/)
-        <input
-          type="number"
-          min="1"
-          max="100000"
-          required
-          value={d.price}
-          onChange={(e) => patch({ price: e.target.value })}
-        />
-      </label>
-      <label>
         Historia (opcional)
         <textarea
           value={d.story}
@@ -201,9 +190,9 @@ export default function Editor({ initial, done }) {
           required
           onChange={(e) => patch({ consent: e.target.checked })}
         />{" "}
-        Tengo permiso para enviar este diseño a revisión y mostrarlo
-        públicamente si se aprueba. Cada uso comercial requiere un acuerdo
-        adicional.
+        Confirmo que la comunidad clasificó este diseño como verde (comercial).
+        Tengo permiso para enviarlo a revisión y mostrarlo públicamente si se
+        aprueba. Cada uso comercial requiere un acuerdo adicional.
       </label>
       <strong role="alert">{error}</strong>
       <fieldset disabled={busy || recording}>

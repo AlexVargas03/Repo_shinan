@@ -4,7 +4,8 @@
   "description": "",
   "scripts": {
     "build": "vite build && node offline.mjs",
-    "dev": "vite"
+    "dev": "vite",
+    "test": "node --test pricing.test.js"
   },
   "repository": {
     "type": "git",
@@ -20,6 +21,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/dm-serif-display": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^0.468.0",
     "react": "^19.3.1",

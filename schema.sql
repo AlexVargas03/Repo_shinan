@@ -22,3 +22,24 @@ alter table public.requests enable row level security;
 revoke all on public.requests from anon, authenticated;
 grant insert(id,design_id,company,contact,purpose) on public.requests to anon;
 create policy request on public.requests for insert to anon with check(exists(select 1 from public.designs where id=design_id and status='approved'));
+alter table public.designs alter column price drop not null;
+revoke insert on public.requests from anon;
+drop policy request on public.requests;
+alter table public.requests
+ add column buyer uuid default auth.uid() references auth.users on delete cascade,
+ add column sector text check(length(trim(sector)) between 2 and 80),
+ add column profile text check(profile in ('MYPE','Mediana','Retail')),
+ add column units integer check(units>0),
+ add column months integer check(months>0),
+ add column territory text check(length(trim(territory)) between 2 and 100),
+ add column sample text check(sample ~ '^demo[0-5]$');
+grant select on public.requests to authenticated;
+grant insert(id,design_id,sample,company,contact,purpose,sector,profile,units,months,territory) on public.requests to authenticated;
+grant select on public.designs to authenticated;
+alter policy catalog on public.designs to anon,authenticated;
+create policy own_requests on public.requests for select to authenticated using(buyer=(select auth.uid()));
+create policy buyer_insert on public.requests for insert to authenticated with check(
+buyer=(select auth.uid()) and contact=(select auth.jwt()->>'email')
+and profile is not null and units is not null and months is not null and territory is not null and sector is not null
+and length(trim(company))>=2 and length(trim(purpose))>=4 and
+((sample is not null and design_id is null) or (sample is null and exists(select from public.designs where id=design_id and status='approved'))));

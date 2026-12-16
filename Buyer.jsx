@@ -1,0 +1,331 @@
+import React, { useState, useEffect } from "react";
+import { createClient } from "@supabase/supabase-js";
+import { headers, endpoint } from "./store";
+import { estimate } from "./pricing";
+const client = createClient(new URL(endpoint).origin, headers.apikey);
+export function useBuyer() {
+  const [user, set] = useState(null);
+  useEffect(() => {
+    const { data } = client.auth.onAuthStateChange((event, s) =>
+      set(s?.user || null),
+    );
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return user;
+}
+const currency = (x) =>
+  "S/ " + x.toLocaleString("es-PE", { maximumFractionDigits: 2 });
+export function Account({ user, done }) {
+  const [signup, toggle] = useState(false),
+    [message, msg] = useState(""),
+    [busy, set] = useState(false);
+  async function handle(e) {
+    e.preventDefault();
+    set(true);
+    msg("");
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    try {
+      const { data, error } = signup
+        ? await client.auth.signUp({
+            ...fields,
+            options: { emailRedirectTo: location.origin },
+          })
+        : await client.auth.signInWithPassword(fields);
+      if (error) {
+        msg(
+          error.status === 429
+            ? "Demasiados intentos. Espera antes de reintentar."
+            : error.code === "email_not_confirmed"
+              ? "Confirma tu correo antes de entrar."
+              : signup
+                ? "No se pudo registrar. Verifica tu correo y contraseña o intenta iniciar sesión."
+                : "Revisa tus credenciales y la conexión.",
+        );
+        return;
+      }
+      if (data.session) done();
+      else {
+        toggle(false);
+        msg(
+          "Revisa tu correo para confirmar la cuenta. Luego vuelve aquí e inicia sesión.",
+        );
+      }
+    } catch {
+      msg("Comprueba tu conexión.");
+    } finally {
+      set(false);
+    }
+  }
+  if (user)
+    return (
+      <div>
+        <p>{user.email}</p>
+        <button
+          className="pill"
+          onClick={async () => {
+            const { error } = await client.auth.signOut({ scope: "local" });
+            if (error) msg("No se pudo cerrar sesión.");
+          }}
+        >
+          Cerrar sesión
+        </button>
+        <p role="status">{message}</p>
+      </div>
+    );
+  return (
+    <form onSubmit={handle}>
+      <h3>{signup ? "Crear cuenta" : "Iniciar sesión"}</h3>
+      <label>
+        Correo de empresa
+        <input type="email" name="email" autoComplete="email" required />
+      </label>
+      <label>
+        Contraseña
+        <input
+          type="password"
+          minLength={signup ? 8 : 1}
+          placeholder={signup ? "Mínimo 8 caracteres" : ""}
+          name="password"
+          autoComplete={signup ? "new-password" : "current-password"}
+          required
+        />
+      </label>
+      <p role="status">{message}</p>
+      <fieldset disabled={busy}>
+        <button className="pill dark">
+          {signup ? "Registrarme" : "Entrar"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            toggle(!signup);
+            msg("");
+          }}
+        >
+          {signup ? "Ya tengo cuenta" : "Crear cuenta"}
+        </button>
+      </fieldset>
+    </form>
+  );
+}
+function Result({ data }) {
+  const price = estimate(data);
+  return (
+    <div className="quote">
+      <small>ESTIMACIÓN REFERENCIAL</small>
+      <h3>{price ? currency(price) : "A medida"}</h3>
+      {price ? (
+        <>
+          {currency(price * 0.8)} comunidad · {currency(price * 0.2)} SHINAN
+        </>
+      ) : (
+        <>
+          Se requiere revisión del alcance.{" "}
+          {data.profile === "Retail" && data.units > 2000 && data.months == 12
+            ? "Referencia retail desde S/ 8,000 según territorio."
+            : ""}{" "}
+          Reparto 80/20.
+        </>
+      )}
+    </div>
+  );
+}
+const defaults = {
+  profile: "MYPE",
+  company: "",
+  sector: "",
+  units: 250,
+  months: 12,
+  territory: "Perú",
+  purpose: "",
+};
+export function Quote({ item, user, done }) {
+  const [form, update] = useState(defaults),
+    [busy, set] = useState(false),
+    [error, msg] = useState(""),
+    [id] = useState(() => crypto.randomUUID());
+  useEffect(() => {
+    if (user) {
+      const p = user.user_metadata?.buyer || {};
+      update((f) => ({
+        ...f,
+        ...Object.fromEntries(
+          ["company", "sector", "profile"]
+            .filter((k) => !f.company && typeof p[k] === "string")
+            .map((k) => [k, p[k]]),
+        ),
+      }));
+    }
+  }, [user?.id]);
+  function bind(k) {
+    return {
+      value: form[k],
+      required: true,
+      onChange: (e) => update({ ...form, [k]: e.target.value }),
+    };
+  }
+  async function submit(e) {
+    e.preventDefault();
+    if (!user) return;
+    set(true);
+    msg("");
+    const { company, profile, sector } = form;
+    try {
+      const { error } = await client.from("requests").insert({
+        ...form,
+        id,
+        contact: user.email,
+        ...(item.demo ? { sample: item.id } : { design_id: item.id }),
+      });
+      if (error && error.code !== "23505") throw error;
+      await client.auth
+        .updateUser({ data: { buyer: { company, profile, sector } } })
+        .catch(() => {});
+      done();
+    } catch {
+      msg(
+        "No se pudo guardar. Revisa la conexión y los datos e intenta otra vez.",
+      );
+    } finally {
+      set(false);
+    }
+  }
+  return (
+    <>
+      <small>
+        {item.title} · {item.demo ? "Simulación" : "Licencia temporal"}
+      </small>
+      <h2>Cotizar diseño</h2>
+      <form id="quote" onSubmit={submit}>
+        <label>
+          Nombre de empresa
+          <input
+            {...bind("company")}
+            minLength="2"
+            maxLength="100"
+            pattern=".*\S.*\S.*"
+          />
+        </label>
+        <label>
+          Rubro
+          <input
+            {...bind("sector")}
+            placeholder="Moda sostenible"
+            minLength="2"
+            maxLength="80"
+          />
+        </label>
+        <label>
+          Tamaño de empresa
+          <select {...bind("profile")}>
+            <option value="MYPE">MYPE o marca independiente</option>
+            <option value="Mediana">Mediana o consolidada</option>
+            <option value="Retail">Retail o internacional</option>
+          </select>
+        </label>
+        <div className="pair">
+          <label>
+            Producción (prendas)
+            <input type="number" min="1" max="2147483647" {...bind("units")} />
+          </label>
+          <label>
+            Campaña (meses)
+            <input type="number" min="1" max="2147483647" {...bind("months")} />
+          </label>
+        </div>
+        <label>
+          Territorio
+          <input {...bind("territory")} minLength="2" maxLength="100" />
+        </label>
+        <Result data={form} />
+        <details>
+          <summary>¿Cómo se estima?</summary>
+          <p>
+            Rangos en validación. MYPE de 1 a 300 prendas por 6 a 12 meses, S/
+            800 a 2,000 según volumen y plazo con igual peso. Mediana de 301 a
+            2,000 por 12 meses, S/ 2,500 a 6,000 según volumen. Otros casos
+            requieren revisión.
+          </p>
+        </details>
+        <label>
+          Uso previsto
+          <textarea
+            {...bind("purpose")}
+            minLength="4"
+            maxLength="500"
+            placeholder="Ej. Estampado en camisetas"
+          />
+        </label>
+        <p>
+          {item.demo
+            ? "Simulación guardada en tu cuenta. No se envía a la comunidad."
+            : "La comunidad debe autorizar la empresa y el uso antes del pago."}{" "}
+          Esta estimación no otorga derechos.
+        </p>
+        {user && (
+          <>
+            <p>{user.email}</p>
+            <button disabled={busy} className="pill fire">
+              {item.demo ? "Guardar simulación" : "Enviar solicitud"}
+            </button>
+          </>
+        )}
+        <p role="alert">{error}</p>
+      </form>
+      {!user && (
+        <>
+          <p>Accede para guardar o enviar tu cotización.</p>
+          <Account done={() => {}} />
+        </>
+      )}
+    </>
+  );
+}
+export function History({ user, all }) {
+  const [rows, set] = useState(null);
+  useEffect(() => {
+    let active = true;
+    client
+      .from("requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (active) set(data || false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user.id]);
+  if (!rows)
+    return (
+      <p>
+        {rows === false
+          ? "No se pudo cargar el historial. Revisa la conexión."
+          : "Cargando…"}
+      </p>
+    );
+  return rows.length ? (
+    rows.map((r) => (
+      <section key={r.id}>
+        <h3>
+          {all.find((d) => d.id === (r.sample || r.design_id))?.title ||
+            "Diseño"}
+        </h3>
+        <small>
+          {r.sample ? "Simulación" : "Solicitud enviada"} ·{" "}
+          {r.created_at && new Date(r.created_at).toLocaleDateString("es-PE")}
+        </small>
+        <p>
+          {r.company} · {r.profile} · {r.sector}
+          <br />
+          {r.units} prendas · {r.months} meses · {r.territory}
+          <br />
+          {r.purpose}
+        </p>
+        <Result data={r} />
+      </section>
+    ))
+  ) : (
+    <p>Todavía no hay solicitudes.</p>
+  );
+}

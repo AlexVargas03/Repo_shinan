@@ -43,12 +43,4 @@ export async function sync() {
     busy = false;
   }
 }
-export async function request(data) {
-  const r = await fetch(endpoint.replace("/designs", "/requests"), {
-    method: "POST",
-    headers,
-    body: JSON.stringify(data),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!r.ok && r.status !== 409) throw Error();
-}
+export { headers, endpoint };

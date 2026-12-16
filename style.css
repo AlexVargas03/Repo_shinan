@@ -569,4 +569,55 @@ aside {
     padding: 0 8px;
   }
 }
-.controls {background:#21160b88;border-radius:40px;padding:5px 5px 5px 20px}
+.controls {
+  background: #21160b88;
+  border-radius: 40px;
+  padding: 5px 5px 5px 20px;
+}
+.quote {
+  background: #f6ecdf;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 16px 0;
+  line-height: 1.6;
+}
+.quote h3 {
+  font-size: 34px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pair label {
+  margin: 0;
+  min-width: 0;
+}
+summary {
+  cursor: pointer;
+}
+dialog section section {
+  padding: 15px 0;
+  border-top: 1px solid var(--border);
+}
+.auth {
+  font-size: 14px;
+}
+@media (max-width: 1140px) {
+  .tools {
+    gap: 12px;
+  }
+  nav {
+    gap: 15px;
+  }
+}
+@media (max-width: 720px) {
+  .auth {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}

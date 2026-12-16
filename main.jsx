@@ -1,3 +1,4 @@
+import { Account, History, Quote, useBuyer } from "./Buyer";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -20,7 +21,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/dm-serif-display/latin-400.css";
 import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "./style.css";
-import { local, catalog, sync, request } from "./store";
+import { local, catalog, sync } from "./store";
 import Editor from "./Editor";
 const demos = [
   [
@@ -67,7 +68,6 @@ const demos = [
   technique,
   region,
   story,
-  price: 1500 + i * 100,
 }));
 const slides = [
   [
@@ -94,8 +94,6 @@ const norm = (s) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-const money = (x) =>
-  "S/ " + Number(x).toLocaleString("en-US", { maximumFractionDigits: 2 });
 function Modal({ children, close }) {
   const ref = useRef();
   useEffect(() => {
@@ -133,8 +131,7 @@ function App() {
     [order, sort] = useState("Recientes"),
     [notice, note] = useState(""),
     [online, net] = useState(navigator.onLine),
-    [sending, send] = useState(false),
-    [requests, log] = useState(JSON.parse(localStorage.requests || "[]"));
+    user = useBuyer();
   const [bg, line, accent, copy] = slides[slide];
   async function refresh() {
     own(await local());
@@ -176,7 +173,9 @@ function App() {
   );
   if (order !== "Recientes")
     results.sort(
-      (a, b) => (a.price - b.price) * (order === "Menor precio" ? 1 : -1),
+      (a, b) =>
+        a.title.localeCompare(b.title, "es") *
+        (order === "Nombre A–Z" ? 1 : -1),
     );
   function reset() {
     choose("Todos");
@@ -205,30 +204,6 @@ function App() {
       <button onClick={() => open("licenses")}>Mis solicitudes</button>
     </>
   );
-  const reqId = useRef();
-  async function submit(e) {
-    e.preventDefault();
-    send(true);
-    try {
-      if (!item.demo)
-        await request({
-          id: reqId.current,
-          design_id: item.id,
-          ...Object.fromEntries(new FormData(e.currentTarget)),
-        });
-      const a = [
-        { title: item.title, demo: item.demo, id: reqId.current },
-        ...requests,
-      ];
-      log(a);
-      localStorage.requests = JSON.stringify(a);
-      open("licenses");
-    } catch {
-      alert("No se pudo enviar. Comprueba tu conexión e inténtalo otra vez.");
-    } finally {
-      send(false);
-    }
-  }
   return (
     <>
       <header>
@@ -239,6 +214,9 @@ function App() {
           </a>
           <nav>{nav}</nav>
           <div className="tools">
+            <button className="auth" onClick={() => open("account")}>
+              {user ? "Mi cuenta" : "Iniciar sesión"}
+            </button>
             <button aria-label="Favoritos" onClick={() => explore(!only)}>
               <Heart fill={only ? "currentColor" : "none"} />
               {fav.length || ""}
@@ -352,7 +330,7 @@ function App() {
                     {d.title}
                     <ArrowUpRight />
                   </h3>
-                  {money(d.price)} / año
+                  Cotizar diseño
                 </button>
                 <button
                   aria-label={"Guardar " + d.title}
@@ -385,7 +363,14 @@ function App() {
       </footer>
       {page && (
         <Modal key={page} close={() => open("")}>
-          {page === "menu" && <div className="stack">{nav}</div>}
+          {page === "menu" && (
+            <div className="stack">
+              <button onClick={() => open("account")}>
+                {user ? "Mi cuenta" : "Iniciar sesión o registrarme"}
+              </button>
+              {nav}
+            </div>
+          )}
           {page === "about" && (
             <>
               <h2>Cómo funciona</h2>
@@ -402,9 +387,9 @@ function App() {
               </p>
               <h3>03 · Colabora</h3>
               <p>
-                Las marcas pueden proponer un uso por un año. El reparto
-                sugerido es 80 % para el colectivo y 20 % para SHINAN. La
-                solicitud no concede derechos ni genera cobros.
+                Las marcas pueden proponer un uso por un plazo acordado. El
+                reparto sugerido es 80 % para el colectivo y 20 % para SHINAN.
+                La solicitud no concede derechos ni genera cobros.
               </p>
             </>
           )}
@@ -422,7 +407,7 @@ function App() {
               <label>
                 Ordenar por
                 <select value={order} onChange={(e) => sort(e.target.value)}>
-                  {["Recientes", "Menor precio", "Mayor precio"].map((v) => (
+                  {["Recientes", "Nombre A–Z", "Nombre Z–A"].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
                 </select>
@@ -446,79 +431,58 @@ function App() {
               </strong>
               <p>{item.story}</p>
               {item.voice && <audio controls src={item.voice} />}
-              <h3>{money(item.price)} / año</h3>
               <p>
-                Reparto propuesto · {money(item.price * 0.8)} para el colectivo
-                y {money(item.price * 0.2)} para SHINAN.
+                Licencia temporal según empresa, producción y duración de
+                campaña.
               </p>
               <button
                 className="pill fire"
                 onClick={() => {
-                  reqId.current = crypto.randomUUID();
                   open("request");
                 }}
               >
-                {item.demo ? "Simular solicitud" : "Solicitar licencia"}
+                Cotizar diseño
                 <ArrowRight />
               </button>
             </>
           )}
           {page === "request" && (
-            <form onSubmit={submit}>
-              <h2>{item.title}</h2>
-              <p>
-                {item.demo
-                  ? "Simulación local. Usa datos ficticios."
-                  : "Enviaremos tu propuesta y tus datos de contacto a SHINAN para evaluar la colaboración."}{" "}
-                No implica un pago ni concede derechos.
-              </p>
-              <label>
-                Empresa
-                <input required minLength="2" maxLength="100" name="company" />
-              </label>
-              <label>
-                Correo de contacto
-                <input
-                  type="email"
-                  minLength="5"
-                  maxLength="160"
-                  required
-                  name="contact"
-                />
-              </label>
-              <label>
-                Uso y cantidad de productos
-                <textarea
-                  required
-                  minLength="4"
-                  maxLength="500"
-                  name="purpose"
-                />
-              </label>
-              <button disabled={sending} className="pill dark">
-                {item.demo ? "Guardar simulación" : "Enviar solicitud"}
-              </button>
-            </form>
+            <Quote item={item} user={user} done={() => open("licenses")} />
+          )}
+          {page === "account" && (
+            <>
+              <h2>Cuenta de empresa</h2>
+              <Account user={user} done={() => open("licenses")} />
+              {user && (
+                <p>
+                  <button onClick={() => open("licenses")}>
+                    Mis solicitudes
+                  </button>
+                </p>
+              )}
+            </>
           )}
           {page === "licenses" && (
             <>
               <h2>Mis solicitudes</h2>
-              <p>Historial en este dispositivo</p>
-              {requests.map((r) => (
-                <p key={r.id}>
-                  {r.title} · {r.demo ? "Simulación local" : "Enviada"}
-                  <br />
-                  <small>{r.id}</small>
-                </p>
-              ))}
-              <button className="pill dark" onClick={() => explore()}>
-                Explorar diseños
-              </button>
+              {user ? (
+                <History key={user.id} user={user} all={all} />
+              ) : (
+                <Account done={() => {}} />
+              )}
+              <p>
+                <button className="pill dark" onClick={() => explore()}>
+                  Explorar diseños
+                </button>
+              </p>
             </>
           )}
           {page === "studio" && (
             <>
               <h2>Mi espacio</h2>
+              <button className="pill" onClick={() => open("account")}>
+                {user ? "Mi cuenta" : "Iniciar sesión o registrarme"}
+              </button>
               <p>
                 Diseños de este dispositivo ·{" "}
                 {online ? "En línea" : "Sin conexión"}
@@ -528,7 +492,7 @@ function App() {
                 onClick={() => {
                   select({
                     id: crypto.randomUUID(),
-                    price: 1500,
+
                     technique: "Bordado",
                     story: "",
                     voice_permission: false,
