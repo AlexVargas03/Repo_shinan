@@ -1,3 +1,5 @@
+import { useRules } from "./Restrictions";
+import { sectors } from "./sectors";
 import { anon } from "./anon";
 import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -181,6 +183,9 @@ export function Quote({ item, user, done }) {
       }));
     }
   }, [user?.id]);
+  const [rules, reload] = useRules(client, item.demo ? null : item.collective);
+  const blocked = rules?.blocked?.includes(form.sector);
+  const permitted = rules?.blocked && !blocked && sectors.includes(form.sector);
   function bind(k) {
     return {
       value: form[k],
@@ -190,7 +195,7 @@ export function Quote({ item, user, done }) {
   }
   async function submit(e) {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !permitted) return;
     set(true);
     msg("");
     const { company, profile, sector } = form;
@@ -201,6 +206,13 @@ export function Quote({ item, user, done }) {
         contact: user.email,
         ...(item.demo ? { sample: item.id } : { design_id: item.id }),
       });
+      if (error?.message === "sector_blocked") {
+        reload();
+        msg(
+          "El colectivo ha restringido este sector. La solicitud no se envió.",
+        );
+        return;
+      }
       if (error && error.code !== "23505") throw error;
       await client.auth
         .updateUser({ data: { buyer: { company, profile, sector } } })
@@ -231,14 +243,41 @@ export function Quote({ item, user, done }) {
           />
         </label>
         <label>
-          Rubro
-          <input
+          Rubro de la empresa
+          <select
             {...bind("sector")}
-            placeholder="Moda sostenible"
-            minLength="2"
-            maxLength="80"
-          />
+            value={sectors.includes(form.sector) ? form.sector : ""}
+          >
+            <option value="">Selecciona tu sector</option>
+            {sectors.map((s) => (
+              <option key={s} value={s}>
+                {s}
+                {rules?.blocked?.includes(s) ? " · Vetado" : ""}
+              </option>
+            ))}
+          </select>
         </label>
+        {!rules ? (
+          <p>Consultando restricciones…</p>
+        ) : rules.error ? (
+          <p role="alert">
+            No se pudo verificar la lista del colectivo.{" "}
+            <button type="button" onClick={reload}>
+              Reintentar
+            </button>
+          </p>
+        ) : blocked ? (
+          <p role="alert" className="signal red">
+            Sector vetado por{" "}
+            {item.demo ? "la comunidad de prueba" : item.collective}. No se
+            admite este uso.
+          </p>
+        ) : (
+          <p>
+            {item.demo ? "Comunidad de prueba · " : ""}Declara el rubro real. El
+            colectivo revisará la empresa y el uso previsto.
+          </p>
+        )}
         <label>
           Tamaño de empresa
           <select {...bind("profile")}>
@@ -261,7 +300,7 @@ export function Quote({ item, user, done }) {
           Territorio
           <input {...bind("territory")} minLength="2" maxLength="100" />
         </label>
-        <Result data={form} />
+        {permitted && <Result data={form} />}
         <details>
           <summary>¿Cómo se estima?</summary>
           <p>
@@ -289,7 +328,7 @@ export function Quote({ item, user, done }) {
         {user && (
           <>
             <p>{user.email}</p>
-            <button disabled={busy} className="pill fire">
+            <button disabled={busy || !permitted} className="pill fire">
               {item.demo ? "Guardar simulación" : "Enviar solicitud"}
             </button>
           </>

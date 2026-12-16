@@ -84,3 +84,46 @@ insert into public.decisions(target,reviewer,verdict) values(target_id,auth.uid(
 end $$;
 revoke all on function public.my_work(),public.decide(uuid,text,boolean) from public,anon;
 grant execute on function public.my_work(),public.decide(uuid,text,boolean) to authenticated;
+create table public.sector_rules(
+ collective text primary key, blocked text[] not null, version integer not null,
+ changed_by uuid not null, changed_at timestamptz not null default now()
+);
+alter table public.sector_rules enable row level security;
+revoke all on public.sector_rules from anon,authenticated;
+
+create function public.sector_options() returns text[] language sql immutable as $$
+select array['Moda y textiles','Artesanía y decoración','Alimentos','Cosmética','Turismo','Educación y cultura','Tecnología','Servicios financieros','Publicidad','Minería','Hidrocarburos','Actividad política','Otros'];
+$$;
+
+create function public.read_sectors(group_name text) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not exists(select from public.designs where collective=group_name and status='approved')
+ and not exists(select from public.delegates where member=auth.uid() and collective=group_name)
+ then raise exception 'unavailable'; end if;
+ return coalesce((select jsonb_build_object('blocked',blocked,'version',version) from public.sector_rules where collective=group_name),'{"blocked":[],"version":0}'::jsonb);
+end $$;
+
+create function public.set_sectors(group_name text, restrictions text[], previous integer) returns void language plpgsql security definer set search_path='' as $$
+begin
+ if not exists(select from public.delegates where member=auth.uid() and collective=group_name) then raise exception 'unauthorized'; end if;
+ if restrictions is null or not (restrictions <@ public.sector_options()) or cardinality(restrictions)>cardinality(public.sector_options()) then raise exception 'invalid';end if;
+ perform pg_advisory_xact_lock(hashtext(group_name));
+ if previous is distinct from coalesce((select version from public.sector_rules where collective=group_name),0) then raise exception 'stale';end if;
+ insert into public.sector_rules(collective,blocked,version,changed_by) values(group_name,restrictions,previous+1,auth.uid())
+ on conflict(collective) do update set blocked=excluded.blocked,version=excluded.version,changed_by=excluded.changed_by,changed_at=now();
+end $$;
+revoke all on function public.read_sectors(text),public.set_sectors(text,text[],integer) from public,anon,authenticated;
+grant execute on function public.read_sectors(text) to anon,authenticated;
+grant execute on function public.set_sectors(text,text[],integer) to authenticated;
+
+create function public.check_sector() returns trigger language plpgsql security definer set search_path='' as $$
+declare g text;
+begin
+ if new.design_id is null or new.status='rejected' then return new; end if;
+ select collective into strict g from public.designs where id=new.design_id and status='approved';
+ perform pg_advisory_xact_lock(hashtext(g));
+ if new.sector is null or not (new.sector=any(public.sector_options())) or exists(select from public.sector_rules where collective=g and new.sector=any(blocked))
+ then raise exception 'sector_blocked'; end if;
+ return new;
+end $$;
+create trigger sector_review before insert or update of status on public.requests for each row execute function public.check_sector();

@@ -1,3 +1,4 @@
+import { RulesEditor } from "./Restrictions";
 import { canSend, payload, uploadError } from "./publication";
 import React, { useState } from "react";
 import { client } from "./Buyer";
@@ -175,6 +176,8 @@ export function Authorize({ item, user, online, done, open }) {
   );
 }
 export function Panel({ work, retry }) {
+  const [lists, setLists] = useState({});
+  const blocked = (r) => lists[r.collective]?.includes(r.sector);
   const [busy, set] = useState(false),
     [message, msg] = useState("");
   async function decide(row, kind, accept) {
@@ -196,9 +199,11 @@ export function Panel({ work, retry }) {
       accept,
     });
     msg(
-      error
-        ? "No se pudo registrar. Actualiza el panel."
-        : "Decisión registrada.",
+      error?.message === "sector_blocked"
+        ? "El sector está vetado. Solo puedes rechazar esta solicitud mientras siga vigente el veto."
+        : error
+          ? "No se pudo registrar. Actualiza el panel."
+          : "Decisión registrada.",
     );
     await retry();
     set(false);
@@ -211,6 +216,16 @@ export function Panel({ work, retry }) {
           "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
       </p>
       <p role="status">{message}</p>
+      <RulesEditor client={client} group={null} />
+      {work.groups?.map((group) => (
+        <RulesEditor
+          key={group}
+          client={client}
+          group={group}
+          onSaved={retry}
+          onRules={setLists}
+        />
+      ))}
       {work.groups &&
         [
           ["design", "Obras para el catálogo", work.designs],
@@ -254,9 +269,18 @@ export function Panel({ work, retry }) {
                     </p>
                   </>
                 )}
+                {kind === "request" && blocked(r) && (
+                  <p className="signal red">
+                    Sector vetado. Esta solicitud no puede aprobarse.
+                  </p>
+                )}
                 <fieldset disabled={busy}>
                   <button
                     className="pill dark"
+                    disabled={
+                      kind === "request" &&
+                      (!Array.isArray(lists[r.collective]) || blocked(r))
+                    }
                     onClick={() => decide(r, kind, true)}
                   >
                     Aprobar

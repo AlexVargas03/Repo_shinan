@@ -1,0 +1,15 @@
+export const sectors = [
+  "Moda y textiles",
+  "Artesanía y decoración",
+  "Alimentos",
+  "Cosmética",
+  "Turismo",
+  "Educación y cultura",
+  "Tecnología",
+  "Servicios financieros",
+  "Publicidad",
+  "Minería",
+  "Hidrocarburos",
+  "Actividad política",
+  "Otros",
+];

@@ -26,3 +26,8 @@ Los borradores creados sin cuenta están disponibles en el dispositivo compartid
 
 ## Actualización y semáforo
 Abrir /actualizar.html con conexión en el mismo navegador para recuperar anuncios pendientes de la primera versión sin borrar IndexedDB. Revisar clasificación, confirmar permiso y autorizar el envío con sesión. El semáforo es local. Amarillo y rojo no se envían. Verde requiere consentimiento y revisión del colectivo antes de hacerse público. La base exige consentimiento y no almacena la clasificación privada.
+
+## Lista roja por colectivo
+Mi espacio → Autorización colectiva → Lista roja. Cada delegado puede seleccionar sectores vetados para su propio colectivo. Una lista nueva empieza vacía. La versión evita sobrescribir otra edición concurrente. Supabase comprueba el rubro declarado tanto al crear una solicitud real como al aprobarla. Una restricción nueva deja las solicitudes pendientes disponibles para rechazo y no anula decisiones anteriores. Confirmar el rubro y el uso manualmente antes de aprobar. La clasificación no verifica la actividad real de una empresa.
+
+La comunidad de prueba usa almacenamiento local y rige únicamente las muestras ficticias. Para actualizar la taxonomía mantener sectors.js y la función sector_options en sincronía.
