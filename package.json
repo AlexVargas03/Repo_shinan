@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vite build && node offline.mjs",
     "dev": "vite",
-    "test": "node --test pricing.test.js publication.test.js"
+    "test": "node --test pricing.test.js publication.test.js passport.test.js"
   },
   "repository": {
     "type": "git",
@@ -24,8 +24,13 @@
     "@supabase/supabase-js": "^2.120.1",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^6.4.6"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
   }
 }

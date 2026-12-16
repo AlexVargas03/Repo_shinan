@@ -1,0 +1,143 @@
+.passport {
+  max-width: 1150px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.passport main {
+  width: 88%;
+  margin: 20px auto 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 28px;
+  align-items: start;
+}
+.passport .origin,
+.passport .code,
+.passport .empty {
+  border-radius: 22px;
+  background: #fffefa;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.passport .textile {
+  width: 100%;
+  height: clamp(200px, 26vw, 335px);
+  object-fit: cover;
+}
+.passport section {
+  padding: clamp(22px, 4vw, 42px);
+}
+.passport small {
+  color: #974728;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+}
+.passport h1 {
+  font-size: clamp(40px, 5vw, 68px);
+  margin: 10px 0;
+}
+.passport .place,
+.passport .back,
+.passport .pill {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.passport .back {
+  font-weight: 600;
+}
+.passport p {
+  line-height: 1.6;
+  margin: 8px 0 16px;
+  white-space: pre-line;
+}
+.passport .signal {
+  margin: 20px 0;
+  font-size: 15px;
+}
+.passport .origin h3 {
+  margin-top: 14px;
+}
+.passport .limits {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin: 24px 0 0;
+  color: #665e53;
+  font-size: 14px;
+}
+.passport .code {
+  text-align: center;
+  padding: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.passport .code > svg {
+  color: var(--rust);
+  width: 32px;
+  height: 32px;
+}
+.passport .code img {
+  width: 100%;
+  max-width: 235px;
+}
+.passport .code p {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+.passport .pill {
+  justify-content: center;
+  width: 100%;
+}
+.passport .empty {
+  margin: 8vh auto;
+  max-width: 530px;
+}
+@media (max-width: 820px) {
+  .passport main {
+    grid-template-columns: 100%;
+    width: 92%;
+    margin-top: 6px;
+    gap: 16px;
+  }
+  .passport .code {
+    padding: 22px;
+  }
+  .passport .back {
+    font-size: 14px;
+  }
+}
+@media print {
+  .passport button,
+  .passport .back,
+  .passport audio,
+  .passport .pill,
+  .code small {
+    display: none;
+  }
+  .passport main {
+    width: 100%;
+    grid-template-columns: 1fr 220px;
+  }
+  .passport .textile {
+    height: 160px;
+  }
+  .passport section,
+  .passport .code {
+    padding: 14px;
+  }
+  .passport h1 {
+    font-size: 32px;
+  }
+  .passport {
+    font-size: 12px;
+  }
+}
+dialog a.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rust);
+  font-weight: 650;
+}

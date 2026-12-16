@@ -1,3 +1,4 @@
+import { passportPath } from "./passport";
 import { RulesEditor } from "./Restrictions";
 import { canSend, payload, uploadError } from "./publication";
 import React, { useState } from "react";
@@ -67,6 +68,9 @@ export function Studio({
                         : d.state)}
             </small>
           </div>
+          {work.mine?.[d.id] === "approved" && (
+            <a href={passportPath(d.id)}>Pasaporte QR</a>
+          )}
           {!work.mine?.[d.id] && d.state !== "En revisión" && (
             <>
               <button onClick={() => edit(d)}>Editar</button>

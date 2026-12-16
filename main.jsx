@@ -1,3 +1,5 @@
+import { passportPath } from "./passport";
+import { QrCode } from "lucide-react";
 import { client } from "./Buyer";
 import { Studio, Authorize, Panel } from "./Studio";
 import { Account, History, Quote, useBuyer } from "./Buyer";
@@ -24,7 +26,8 @@ import "@fontsource/dm-serif-display/latin-400.css";
 import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "./style.css";
 import { local, catalog, sync } from "./store";
-import Editor from "./Editor";
+const Editor = React.lazy(() => import("./Editor"));
+const Passport = React.lazy(() => import("./Passport"));
 const demos = [
   [
     "Caminos de arcilla",
@@ -477,6 +480,11 @@ function App() {
                 Cotizar diseño
                 <ArrowRight />
               </button>
+              <p>
+                <a className="back" href={passportPath(item.id)}>
+                  <QrCode /> Ver pasaporte digital
+                </a>
+              </p>
             </>
           )}
           {page === "request" && (
@@ -541,21 +549,32 @@ function App() {
           )}
           {page === "loginUpload" && <Account done={() => open("authorize")} />}
           {page === "edit" && (
-            <Editor
-              initial={{ ...item, owner: item.owner || user?.id }}
-              done={(prepared) => {
-                if (prepared)
-                  defer((ids) => ids.filter((id) => id !== item.id));
-                refresh().then(() => open("studio"));
-              }}
-            />
+            <React.Suspense fallback={<p>Abriendo taller…</p>}>
+              <Editor
+                initial={{ ...item, owner: item.owner || user?.id }}
+                done={(prepared) => {
+                  if (prepared)
+                    defer((ids) => ids.filter((id) => id !== item.id));
+                  refresh().then(() => open("studio"));
+                }}
+              />
+            </React.Suspense>
           )}
         </Modal>
       )}
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+const passportId = new URLSearchParams(location.search).get("pasaporte");
+createRoot(document.getElementById("root")).render(
+  passportId === null ? (
+    <App />
+  ) : (
+    <React.Suspense fallback={<p>Abriendo pasaporte…</p>}>
+      <Passport id={passportId} demos={demos} />
+    </React.Suspense>
+  ),
+);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("/sw.js", { updateViaCache: "none" })

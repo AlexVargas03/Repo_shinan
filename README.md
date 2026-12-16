@@ -31,3 +31,6 @@ Abrir /actualizar.html con conexión en el mismo navegador para recuperar anunci
 Mi espacio → Autorización colectiva → Lista roja. Cada delegado puede seleccionar sectores vetados para su propio colectivo. Una lista nueva empieza vacía. La versión evita sobrescribir otra edición concurrente. Supabase comprueba el rubro declarado tanto al crear una solicitud real como al aprobarla. Una restricción nueva deja las solicitudes pendientes disponibles para rechazo y no anula decisiones anteriores. Confirmar el rubro y el uso manualmente antes de aprobar. La clasificación no verifica la actividad real de una empresa.
 
 La comunidad de prueba usa almacenamiento local y rige únicamente las muestras ficticias. Para actualizar la taxonomía mantener sectors.js y la función sector_options en sincronía.
+
+## Pasaporte digital
+Desde la ficha de un diseño o una publicación aprobada del taller se abre /?pasaporte=ID. El QR se genera localmente y contiene solo esa URL. Permite descargar PNG, copiar enlace e imprimir. Para diseños reales se consulta el registro público aprobado en línea y se respeta el permiso de voz. La ficha acredita únicamente el estado de publicación en el catálogo. No certifica licencias, pagos ni prendas individuales. Las muestras demo0 a demo5 indican que son ficticias.
