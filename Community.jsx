@@ -55,7 +55,17 @@ export function Community({ work, user, retry, rep = false }) {
   const teams = work.teams || [],
     people = work.people || [],
     own = work.groups || [],
-    members = teams.filter((t) => t.state === "approved");
+    members = teams.filter((t) => t.active && t.state === "approved"),
+    available = teams.filter(
+      (t) => t.active && !t.state && !own.includes(t.name),
+    ),
+    chosen =
+      available.length === 1
+        ? available[0].name
+        : available.some((t) => t.name === team)
+          ? team
+          : "",
+    valid = chosen && alias.trim().length >= 2;
   async function run(op, team, options = {}) {
     wait(true);
     msg("");
@@ -237,46 +247,69 @@ export function Community({ work, user, retry, rep = false }) {
                   : ""}
               </p>
             ))}
-          <details open={!members.length}>
-            <summary>Solicitar ingreso</summary>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                run("join", team, { label: alias });
-              }}
-            >
-              <label>
-                Comunidad
-                <select
-                  required
-                  value={team}
-                  onChange={(e) => pick(e.target.value)}
-                >
-                  <option value="">Selecciona un colectivo</option>
-                  {teams
-                    .filter(
-                      (t) => t.active && !t.state && !own.includes(t.name),
-                    )
-                    .map((t) => (
+          {members.length > 0 && (
+            <p>
+              Ya formas parte de una comunidad. Para subir una obra, pulsa{" "}
+              <b>+ Registrar diseño</b>.
+            </p>
+          )}
+          {available.length ? (
+            <details open={!members.length}>
+              <summary>
+                {members.length
+                  ? "Solicitar ingreso a otra comunidad"
+                  : "Solicitar ingreso"}
+              </summary>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (valid && !busy)
+                    run("join", chosen, { label: alias.trim() });
+                }}
+              >
+                <label>
+                  Comunidad
+                  <select
+                    required
+                    value={chosen}
+                    onChange={(e) => pick(e.target.value)}
+                  >
+                    <option disabled value="">
+                      Selecciona un colectivo
+                    </option>
+                    {available.map((t) => (
                       <option key={t.name}>{t.name}</option>
                     ))}
-                </select>
-              </label>
-              <label>
-                Tu nombre artístico
-                <input
-                  required
-                  minLength={2}
-                  maxLength={60}
-                  value={alias}
-                  onChange={(e) => rename(e.target.value)}
-                />
-              </label>
-              <button disabled={busy} className="pill dark">
-                Enviar solicitud de ingreso
-              </button>
-            </form>
-          </details>
+                  </select>
+                </label>
+                <label>
+                  Tu nombre artístico
+                  <input
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    value={alias}
+                    onChange={(e) => rename(e.target.value)}
+                  />
+                </label>
+                <button disabled={busy || !valid} className="pill dark">
+                  Enviar solicitud de ingreso
+                </button>
+              </form>
+            </details>
+          ) : (
+            <p role="status">
+              {!work.uid
+                ? "Aún no se han cargado las comunidades. Comprueba tu conexión y pulsa Actualizar."
+                : teams.some((t) => t.state === "pending")
+                  ? "Tu solicitud está en revisión. Pulsa Actualizar para consultar la respuesta."
+                  : members.length
+                    ? "No hay otras comunidades disponibles para solicitar ingreso."
+                    : teams.some((t) => t.state === "rejected")
+                      ? "Para revisar una solicitud rechazada, contacta con el representante de la comunidad."
+                      : "No hay comunidades disponibles. Cuando un representante cree una comunidad, pulsa Actualizar."}
+            </p>
+          )}
           {work.pieces?.length > 0 && (
             <details open>
               <summary>Obras en tu cuenta</summary>

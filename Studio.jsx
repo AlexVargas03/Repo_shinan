@@ -43,7 +43,8 @@ export function Studio({
               id: crypto.randomUUID(),
               owner: user?.id,
               collective:
-                work.teams?.find((t) => t.state === "approved")?.name || "",
+                work.teams?.find((t) => t.active && t.state === "approved")
+                  ?.name || "",
               technique: "Bordado",
               story: "",
               voice_permission: false,
@@ -111,9 +112,17 @@ export function Studio({
   );
 }
 export function Authorize({ item, user, online, done, open, work }) {
-  const teams = (work.teams || []).filter((t) => t.state === "approved");
+  const teams = (work.teams || []).filter(
+    (t) => t.active && t.state === "approved",
+  );
   const [selected, pick] = useState("");
-  const group = teams.find((t) => t.name === (selected || item.collective));
+  const group = teams.find(
+    (t) =>
+      t.name ===
+      (selected ||
+        item.collective ||
+        (teams.length === 1 ? teams[0].name : "")),
+  );
 
   const [busy, set] = useState(false),
     [error, msg] = useState("");
@@ -163,7 +172,7 @@ export function Authorize({ item, user, online, done, open, work }) {
           ? "Se incluirá el audio."
           : "El audio quedará privado."}
       </p>
-      {user && (
+      {user && teams.length > 0 && (
         <label>
           Comunidad de publicación
           <select
@@ -196,7 +205,11 @@ export function Authorize({ item, user, online, done, open, work }) {
         <p>
           {teams.length
             ? "Selecciona la comunidad que autorizó este diseño."
-            : "Primero solicita ingreso en Mi taller. Tu anuncio seguirá guardado."}
+            : !work.uid
+              ? "Abre Mi taller y pulsa Actualizar para cargar tus comunidades."
+              : work.teams?.some((t) => t.state === "pending")
+                ? "Tu solicitud está en revisión. Tu anuncio seguirá guardado."
+                : "Necesitas una comunidad activa que apruebe tu ingreso. Consulta Mi taller. Tu anuncio seguirá guardado."}
         </p>
       ) : user ? (
         <button disabled={busy} className="pill fire" onClick={upload}>
