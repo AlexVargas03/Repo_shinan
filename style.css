@@ -810,33 +810,36 @@ dialog.dashboard {
 .sacred h2 {
   margin-top: 12px;
 }
-.culturalGuide {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
 .culturalGuide figure {
-  margin: 0;
-  min-width: 0;
-}
-.culturalGuide figure:first-child {
-  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 16px;
+  background: #f6ecdf;
+  border-radius: 16px;
 }
 .culturalGuide img {
   width: 100%;
-  display: block;
-  aspect-ratio: 1.05;
-  object-fit: contain;
-  background: #f3ecdf;
-  border-radius: 12px;
+  mix-blend-mode: multiply;
 }
-.culturalGuide figure:first-child img {
-  aspect-ratio: 16/9;
+.culturalGuide h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
 }
 .culturalGuide figcaption {
-  font-weight: 650;
-  font-size: 14px;
-  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-width: 540px) {
+  .culturalGuide figure {
+    grid-template-columns: 1fr;
+  }
+  .culturalGuide img {
+    max-width: 180px;
+    margin: auto;
+  }
 }
 .photoCredit {
   margin-top: 12px;

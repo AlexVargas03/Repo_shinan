@@ -568,26 +568,11 @@ function App() {
         SHINAN · Las seis muestras iniciales son ilustraciones generadas con IA,
         sin atribución ni derechos comerciales.
         <details className="photoCredit">
-          <summary>Créditos fotográficos</summary>Textiles de Iquitos ·
-          LukeHancock · Wikimedia Commons. Fotos redimensionadas y convertidas a
-          WebP bajo{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/">
-            CC BY-SA 4.0
-          </a>
-          .{" "}
-          {[4, 1, 2].map((n) => (
-            <a
-              key={n}
-              href={
-                "https://commons.wikimedia.org/wiki/File:Shipibo-art-" +
-                n +
-                ".jpg"
-              }
-            >
-              {" "}
-              Shipibo-art-{n}{" "}
-            </a>
-          ))}
+          <summary>Créditos de la guía cultural</summary>Figuras citadas con
+          fines educativos. Luisa Elvira Belaunde,{" "}
+          <em>Kené, arte, ciencia y tradición en diseño</em>, Instituto Nacional
+          de Cultura, 2009, pp. 27 y 39. Ronin kené según Gebhart-Sayer (1985,
+          p. 150).
         </details>
       </footer>
       {page && (
@@ -609,44 +594,40 @@ function App() {
           {page === "sacred" && (
             <div className="sacred">
               <small>PUEBLO SHIPIBO-KONIBO</small>
-              <h2>Diseños sagrados y restringidos</h2>
-              <p>
-                Textiles shipibo de Iquitos. Estas piezas ilustran el kené y sus
-                colores. No se ha confirmado que estén restringidas.
-              </p>
+              <h2>El kené y lo sagrado</h2>
               <div className="culturalGuide">
                 <figure>
                   <img
-                    src="/shipibo-4.webp"
-                    alt="Detalle de un tejido oscuro con un círculo granate, líneas turquesa y cruces anaranjadas"
+                    src="/ronin-kene.png"
+                    alt="Rombos enlazados y trazos escalonados del ronin kené"
                   />
-                  <figcaption>Geometría en granate y turquesa</figcaption>
+                  <figcaption>
+                    <h3>Ronin kené · La anaconda primordial</h3>Los rombos de
+                    este motivo evocan la piel de la anaconda. Belaunde
+                    documenta el uso de diseños de este tipo en ceremonias de
+                    curación.
+                  </figcaption>
                 </figure>
                 <figure>
                   <img
-                    src="/shipibo-1.webp"
-                    alt="Líneas oscuras entrelazadas sobre una tela beige con borde geométrico"
+                    src="/vero-yoxin.png"
+                    alt="Curvas simétricas en torno a una cruz central en el vero yoxin"
                   />
-                  <figcaption>Trazos sobre fondo natural</figcaption>
-                </figure>
-                <figure>
-                  <img
-                    src="/shipibo-2.webp"
-                    alt="Textil circular negro con figuras simétricas azules, verdes y rojas"
-                  />
-                  <figcaption>Simetría y contraste</figcaption>
+                  <figcaption>
+                    <h3>Vero yoxin · El espíritu del ojo</h3>Las curvas rodean
+                    una cruz central. Una interpretación recogida por Belaunde
+                    vincula este trazado con el recuerdo de los difuntos y el
+                    regreso de los antepasados durante la fiesta del ani xeati.
+                  </figcaption>
                 </figure>
               </div>
               <p>
-                Algunos patrones de kené se inspiran en la piel de la serpiente
-                cósmica. El color por sí solo no indica si un diseño es sagrado.
-              </p>
-              <p>
-                <strong>¿Cuándo se aplica el semáforo rojo?</strong>
+                <strong>¿Se pueden usar en prendas?</strong>
                 <br />
-                Cuando la comunidad reserva un diseño, SHINAN lo excluye del
-                catálogo y de las licencias. Esta guía no otorga permiso para
-                reproducir las obras.
+                Estas figuras se muestran para explicar su significado
+                espiritual. Para usarlas, consulta a la comunidad y a la persona
+                creadora. SHINAN excluye de las licencias los diseños que la
+                comunidad declara reservados.
               </p>
               <button className="pill dark" onClick={() => open("")}>
                 Entendido
