@@ -42,6 +42,10 @@ El enlace /?licencia=UUID muestra estado y fechas sin sesión. Para muestras se 
 
 El panel colectivo resume importes de prueba por colectivo y separa 80 % y 20 %. Las muestras se suman aparte en el historial privado del comprador. Ningún registro representa fondos disponibles, firma electrónica ni licencia legalmente exigible. Antes de producción se requieren identidad verificada, revisión jurídica, proveedor de pagos con confirmación de transacciones y conciliación de desembolsos.
 
+## Anclaje de consentimiento
+
+Las licencias emitidas y sus autorizaciones se agrupan en un arbol de Merkle y su raiz se publica en una cadena publica, para que la prueba no dependa de confiar en este servidor. Solo viajan hashes: ningun dato personal sale de Postgres y los registros siguen siendo borrables. La pagina de verificacion recalcula la prueba en el navegador y muestra el resultado sin adornos. Funciona en fase de prueba y no sustituye la verificacion humana del mandato colectivo. Ver ANCLAJE.md para el orden de despliegue, los secretos y los limites.
+
 ## Comunidades y perfiles
 
 En una base nueva ejecutar schema.sql y después community.sql. El perfil en Mi cuenta cambia el panel inicial, sin conceder permisos. El registro de demostración crea un colectivo con identificador único y delegación limitada al fundador. Para colectivos reales, verificar el mandato fuera de la plataforma antes de registrar al representante en delegates. El correo sin confirmar no demuestra identidad.
