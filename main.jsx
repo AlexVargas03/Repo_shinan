@@ -586,42 +586,49 @@ function App() {
           )}
           {page === "sacred" && (
             <div className="sacred">
-              <small>SEMÁFORO ROJO · SIN LICENCIA</small>
+              <small>PUEBLO SHIPIBO-KONIBO</small>
               <h2>Diseños sagrados y restringidos</h2>
               <p>
-                Cada comunidad decide qué puede mostrarse y qué queda reservado.
-                Un diseño rojo queda fuera del catálogo. No se puede reproducir
-                en prendas, estampados ni campañas.
+                El kené es un arte de trazos y patrones que expresa la memoria
+                del pueblo shipibo-konibo. Su significado espiritual no implica
+                que toda obra esté prohibida para la venta.
               </p>
-              <div className="sampleGuide">
-                <strong>Ejemplos ficticios</strong>
+              <div className="culturalGuide">
+                <h3>La piel de la serpiente cósmica</h3>
                 <p>
-                  Estas muestras ilustran cómo leer una restricción. Ninguna
-                  representa un motivo sagrado real.
+                  En la exposición <em>Maya maya bainkin</em>, las artistas
+                  presentaron obras con patrones de kené inspirados en la piel
+                  de la serpiente cósmica. El nombre de la muestra proviene de
+                  un canto sagrado vinculado a la sanación.
                 </p>
-                <div className="guideRow">
-                  <span className="woven" aria-hidden="true" />
-                  <div>
-                    <b>Patrón reservado</b>
-                    <br />
-                    La restricción abarca el dibujo, incluso si cambias sus
-                    colores.
-                  </div>
-                </div>
-                <div className="guideRow">
-                  <span className="palette" aria-hidden="true" />
-                  <div>
-                    <b>Combinación reservada</b>
-                    <br />
-                    En este ejemplo se reserva la secuencia azul, coral y arena.
-                    Los colores por separado no tienen una prohibición
-                    universal.
-                  </div>
-                </div>
+                <a
+                  href="https://elcomercio.pe/luces/arte/arte-kene-hecho-por-mujeres-ideas-indigenas-que-inspiran-al-futuro-shipibo-conibo-noticia/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ver las obras en El Comercio ↗
+                </a>
+                <hr />
+                <h3>Olinda Silvano y la moda</h3>
+                <p>
+                  La artista shipibo-konibo explica el carácter sagrado de los
+                  diseños y pide a las marcas que reconozcan la autoría y paguen
+                  a las artesanas por su trabajo.
+                </p>
+                <a
+                  href="https://elperuano.pe/noticia/301875-olinda-silvano-los-disenadores-son-bienvenidos-siempre-que-den-el-credito-a-nuestra-cultura"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Leer la entrevista en El Peruano ↗
+                </a>
               </div>
               <p>
-                Por ahora no hay muestras comunitarias autorizadas para esta
-                guía. Si tienes dudas, consulta a la comunidad antes de diseñar.
+                <strong>¿Cuándo se aplica el semáforo rojo?</strong>
+                <br />
+                Cuando la comunidad reserva un diseño, SHINAN lo excluye del
+                catálogo y de las licencias. Esta guía no otorga permiso para
+                reproducir las obras.
               </p>
               <button className="pill dark" onClick={() => open("")}>
                 Entendido

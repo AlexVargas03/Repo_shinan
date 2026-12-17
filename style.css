@@ -810,46 +810,31 @@ dialog.dashboard {
 .sacred h2 {
   margin-top: 12px;
 }
-.sampleGuide {
+.culturalGuide {
   background: #f6ecdf;
   border-radius: 18px;
   padding: 20px;
 }
-.sampleGuide p {
-  margin: 6px 0 14px;
+.culturalGuide h3 {
+  font-size: 18px;
+  margin: 0;
 }
-.guideRow {
-  display: grid;
-  grid-template-columns: 22% 1fr;
-  gap: 16px;
-  padding: 15px 0;
-  border-top: 1px solid #ddcdbd;
-  line-height: 1.5;
+.culturalGuide p {
+  margin: 8px 0;
+}
+.culturalGuide hr {
+  border: 0;
+  border-top: 1px solid #dac8b7;
+  margin: 16px 0;
+}
+.culturalGuide a {
+  color: #883617;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
   font-size: 15px;
-}
-.guideRow:last-child {
-  padding-bottom: 0;
-}
-.guideRow span {
-  height: 68px;
-  border-radius: 10px;
-}
-.woven {
-  background: repeating-linear-gradient(
-    45deg,
-    #743826 0 5px,
-    #f7dbb9 5px 9px,
-    #743826 9px 11px,
-    #dc925c 11px 19px
-  );
-}
-.palette {
-  background: linear-gradient(
-    90deg,
-    #204763 33.33%,
-    #df7054 33.33% 66.66%,
-    #e0bf88 66.66%
-  );
+  display: inline-block;
+  padding: 6px 0;
 }
 @media (max-width: 820px) {
   .heroActions {
