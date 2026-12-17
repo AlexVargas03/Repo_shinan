@@ -179,3 +179,4 @@ $$;
 revoke all on function public.approve_quote(uuid,integer),public.simulate_checkout(uuid,integer,boolean),public.community_statement(),public.verify_simulation(uuid) from public,anon,authenticated;
 grant execute on function public.approve_quote(uuid,integer),public.simulate_checkout(uuid,integer,boolean),public.community_statement() to authenticated;
 grant execute on function public.verify_simulation(uuid) to anon,authenticated;
+create policy textile_requests_only on public.requests as restrictive for insert to public with check (sector = 'Moda y textiles');

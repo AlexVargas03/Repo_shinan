@@ -85,7 +85,11 @@ export function RulesEditor({ client, group, onSaved, onRules }) {
       </p>
       {rules?.blocked ? (
         <>
-          <strong>{selected.length} sectores vetados</strong>
+          <strong>
+            {selected.includes(sectors[0])
+              ? "Licencias textiles bloqueadas"
+              : "Se admiten solicitudes textiles"}
+          </strong>
           <div className="choices">
             {sectors.map((s) => (
               <label key={s}>
@@ -102,7 +106,7 @@ export function RulesEditor({ client, group, onSaved, onRules }) {
                     );
                   }}
                 />
-                {s}
+                Bloquear {s}
               </label>
             ))}
           </div>

@@ -784,3 +784,82 @@ dialog.dashboard {
     gap: 9px;
   }
 }
+.heroActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 250px);
+}
+.heroActions .sacredLink {
+  color: white;
+  background: #25190ec9;
+  border: 1px solid #ffffffa8;
+  padding: 12px 18px;
+  gap: 9px;
+  white-space: normal;
+  height: auto;
+}
+.heroActions .sacredLink:hover {
+  background: #51301c;
+}
+.sacred small {
+  color: #993b23;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.sacred h2 {
+  margin-top: 12px;
+}
+.sampleGuide {
+  background: #f6ecdf;
+  border-radius: 18px;
+  padding: 20px;
+}
+.sampleGuide p {
+  margin: 6px 0 14px;
+}
+.guideRow {
+  display: grid;
+  grid-template-columns: 22% 1fr;
+  gap: 16px;
+  padding: 15px 0;
+  border-top: 1px solid #ddcdbd;
+  line-height: 1.5;
+  font-size: 15px;
+}
+.guideRow:last-child {
+  padding-bottom: 0;
+}
+.guideRow span {
+  height: 68px;
+  border-radius: 10px;
+}
+.woven {
+  background: repeating-linear-gradient(
+    45deg,
+    #743826 0 5px,
+    #f7dbb9 5px 9px,
+    #743826 9px 11px,
+    #dc925c 11px 19px
+  );
+}
+.palette {
+  background: linear-gradient(
+    90deg,
+    #204763 33.33%,
+    #df7054 33.33% 66.66%,
+    #e0bf88 66.66%
+  );
+}
+@media (max-width: 820px) {
+  .heroActions {
+    max-width: 100%;
+  }
+  .hero .scene {
+    padding-bottom: 92px;
+  }
+  .heroActions .sacredLink {
+    font-size: 14px;
+    padding: 11px 12px;
+  }
+}

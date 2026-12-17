@@ -1,6 +1,6 @@
 import { homeFor, Profile } from "./Community";
 import { passportPath } from "./passport";
-import { QrCode } from "lucide-react";
+import { QrCode, ShieldCheck } from "lucide-react";
 import { client } from "./Buyer";
 import { Studio, Authorize, Panel } from "./Studio";
 import { Account, History, Quote, useBuyer } from "./Buyer";
@@ -80,7 +80,7 @@ const slides = [
     6,
     "Arte amazónico,",
     "con voz propia.",
-    "Descubre diseños de la Amazonía peruana y conecta con sus creadores a través de licencias justas.",
+    "Licencias de diseños amazónicos para moda y textiles, con permiso de sus creadores y su comunidad.",
   ],
   [
     1,
@@ -92,7 +92,7 @@ const slides = [
     7,
     "Diseña con",
     "propósito.",
-    "Propón una colaboración para tu marca y respeta los derechos de quienes crean.",
+    "Propón una colección textil y respeta los derechos de quienes crean.",
   ],
 ];
 const norm = (s) =>
@@ -443,7 +443,7 @@ function App() {
         >
           <div className="wrap scene">
             <div className="eyebrow">
-              <span /> AMAZONÍA PERUANA
+              <span /> AMAZONÍA PERUANA · MODA Y TEXTILES
             </div>
             <h1>
               {line}
@@ -451,9 +451,17 @@ function App() {
               <i>{accent}</i>
             </h1>
             <p>{copy}</p>
-            <button className="pill fire" onClick={() => explore()}>
-              Explorar diseños <ArrowRight />
-            </button>
+            <div className="heroActions">
+              <button className="pill fire" onClick={() => explore()}>
+                Explorar diseños <ArrowRight />
+              </button>
+              <button
+                className="pill sacredLink"
+                onClick={() => open("sacred")}
+              >
+                <ShieldCheck /> Diseños sagrados y restringidos
+              </button>
+            </div>
             <div className="controls">
               0{slide + 1}
               <b />
@@ -503,7 +511,7 @@ function App() {
                 aria-pressed={t === type}
                 onClick={() => choose(t)}
               >
-                {t}
+                {t === "Pintura" ? "Pintura textil" : t}
               </button>
             ))}
           </div>
@@ -519,7 +527,8 @@ function App() {
                 >
                   <img src={d.photo} alt={d.technique + " · " + d.title} />
                   <small>
-                    {d.technique} · {d.region}
+                    {d.technique === "Pintura" ? "Pintura textil" : d.technique}{" "}
+                    · {d.region}
                     {d.demo || d.collective?.startsWith("Demo ·")
                       ? " · Demo"
                       : ""}
@@ -575,6 +584,50 @@ function App() {
               {nav}
             </div>
           )}
+          {page === "sacred" && (
+            <div className="sacred">
+              <small>SEMÁFORO ROJO · SIN LICENCIA</small>
+              <h2>Diseños sagrados y restringidos</h2>
+              <p>
+                Cada comunidad decide qué puede mostrarse y qué queda reservado.
+                Un diseño rojo queda fuera del catálogo. No se puede reproducir
+                en prendas, estampados ni campañas.
+              </p>
+              <div className="sampleGuide">
+                <strong>Ejemplos ficticios</strong>
+                <p>
+                  Estas muestras ilustran cómo leer una restricción. Ninguna
+                  representa un motivo sagrado real.
+                </p>
+                <div className="guideRow">
+                  <span className="woven" aria-hidden="true" />
+                  <div>
+                    <b>Patrón reservado</b>
+                    <br />
+                    La restricción abarca el dibujo, incluso si cambias sus
+                    colores.
+                  </div>
+                </div>
+                <div className="guideRow">
+                  <span className="palette" aria-hidden="true" />
+                  <div>
+                    <b>Combinación reservada</b>
+                    <br />
+                    En este ejemplo se reserva la secuencia azul, coral y arena.
+                    Los colores por separado no tienen una prohibición
+                    universal.
+                  </div>
+                </div>
+              </div>
+              <p>
+                Por ahora no hay muestras comunitarias autorizadas para esta
+                guía. Si tienes dudas, consulta a la comunidad antes de diseñar.
+              </p>
+              <button className="pill dark" onClick={() => open("")}>
+                Entendido
+              </button>
+            </div>
+          )}
           {page === "about" && (
             <>
               <h2>Cómo funciona</h2>
@@ -626,7 +679,10 @@ function App() {
             <>
               <img className="wide" src={item.photo} alt={item.title} />
               <small>
-                {item.technique} · {item.region}
+                {item.technique === "Pintura"
+                  ? "Pintura textil"
+                  : item.technique}{" "}
+                · {item.region}
               </small>
               <h2>{item.title}</h2>
               <strong>

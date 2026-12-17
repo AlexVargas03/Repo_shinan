@@ -173,7 +173,9 @@ export default function Editor({ initial, done, teams = [] }) {
           onChange={(e) => patch({ technique: e.target.value })}
         >
           {["Bordado", "Tejido", "Pintura"].map((t) => (
-            <option key={t}>{t}</option>
+            <option key={t} value={t}>
+              {t === "Pintura" ? "Pintura textil" : t}
+            </option>
           ))}
         </select>
       </label>

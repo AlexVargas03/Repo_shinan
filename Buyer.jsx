@@ -168,7 +168,7 @@ function Result({ data }) {
 const defaults = {
   profile: "MYPE",
   company: "",
-  sector: "",
+  sector: sectors[0],
   units: 250,
   months: 12,
   territory: "Perú",
@@ -185,7 +185,7 @@ export function Quote({ item, user, done }) {
       update((f) => ({
         ...f,
         ...Object.fromEntries(
-          ["company", "sector", "profile"]
+          ["company", "profile"]
             .filter((k) => !f.company && typeof p[k] === "string")
             .map((k) => [k, p[k]]),
         ),
@@ -258,19 +258,8 @@ export function Quote({ item, user, done }) {
           />
         </label>
         <label>
-          Rubro de la empresa
-          <select
-            {...bind("sector")}
-            value={sectors.includes(form.sector) ? form.sector : ""}
-          >
-            <option value="">Selecciona tu sector</option>
-            {sectors.map((s) => (
-              <option key={s} value={s}>
-                {s}
-                {rules?.blocked?.includes(s) ? " · Vetado" : ""}
-              </option>
-            ))}
-          </select>
+          Rubro exclusivo
+          <input readOnly value={form.sector} />
         </label>
         {!rules ? (
           <p>Consultando restricciones…</p>
@@ -289,8 +278,9 @@ export function Quote({ item, user, done }) {
           </p>
         ) : (
           <p>
-            {item.demo ? "Comunidad de prueba · " : ""}Declara el rubro real. El
-            colectivo revisará la empresa y el uso previsto.
+            {item.demo ? "Comunidad de prueba · " : ""}Solo se admiten proyectos
+            de moda y textiles. El colectivo revisará la empresa y el uso
+            previsto.
           </p>
         )}
         <label>
@@ -326,7 +316,7 @@ export function Quote({ item, user, done }) {
           </p>
         </details>
         <label>
-          Uso previsto
+          Uso previsto en moda o textiles
           <textarea
             {...bind("purpose")}
             minLength="4"
