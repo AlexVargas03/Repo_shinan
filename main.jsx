@@ -28,7 +28,7 @@ import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "./style.css";
 import { local, catalog, sync } from "./store";
 const Editor = React.lazy(() => import("./Editor"));
-const Passport = React.lazy(() => import("./Passport"));
+const Passport = React.lazy(() => import("./PassportView"));
 const demos = [
   [
     "Caminos de arcilla",
@@ -813,7 +813,7 @@ function App() {
   );
 }
 const Verify = React.lazy(() =>
-  import("./Passport").then((m) => ({ default: m.Verify })),
+  import("./PassportView").then((m) => ({ default: m.Verify })),
 );
 const licenseId = new URLSearchParams(location.search).get("licencia");
 const passportId = new URLSearchParams(location.search).get("pasaporte");
