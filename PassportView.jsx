@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { headers, endpoint } from "./store";
 import { passportPath, validId, qrImage, readDesign } from "./passport";
+import { checkAnchor } from "./verify";
 import "./passport.css";
 function Code({ id, license = false }) {
   const [qr, set] = useState(""),
@@ -177,6 +178,58 @@ export default function Passport({ id, demos }) {
     </div>
   );
 }
+const EXPLORER = {
+  8453: "https://basescan.org/tx/",
+  84532: "https://sepolia.basescan.org/tx/",
+};
+// Estados posibles: ok, no-cuadra, incompleto, null (sin anclaje todavia).
+// Solo 'ok' afirma algo; el resto se muestra como pendiente o como alerta.
+function Anchor({ anchor, displayed }) {
+  const [state, set] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    if (!anchor) {
+      set(null);
+      return;
+    }
+    checkAnchor(anchor, anchor.kind, anchor.subject, anchor.preimage).then(
+      (r) => vivo && set(r === "ok" && !displayed ? "no-cuadra" : r),
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [anchor, displayed]);
+  if (!anchor) return <p className="limits">Pendiente de anclaje en cadena.</p>;
+  if (!state) return <p className="limits">Comprobando el anclaje…</p>;
+  const url = EXPLORER[anchor.chain] && anchor.tx && EXPLORER[anchor.chain] + anchor.tx;
+  return (
+    <div className={"anchor " + state}>
+      <small>
+        {state === "ok"
+          ? "ANCLADO EN CADENA"
+          : state === "no-cuadra"
+            ? "LOS DATOS NO COINCIDEN CON LO ANCLADO"
+            : "ANCLAJE INCOMPLETO"}
+      </small>
+      {state === "ok" ? (
+        <p>
+          Estos datos fueron registrados sin posibilidad de alterarlos despues.
+          La comprobacion se hizo en este navegador.
+        </p>
+      ) : (
+        <p>
+          No se pudo confirmar el registro. No tomes esta ficha como prueba
+          hasta verificarlo con la comunidad.
+        </p>
+      )}
+      {url && (
+        <a href={url} target="_blank" rel="noreferrer noopener">
+          Ver la transaccion
+        </a>
+      )}
+    </div>
+  );
+}
 export function Verify({ id, demos }) {
   const [row, set] = useState(undefined),
     [tick, refresh] = useState(0);
@@ -258,6 +311,19 @@ export function Verify({ id, demos }) {
                 un pago, un contrato vinculante ni la autenticidad de una
                 prenda.
               </p>
+              <Anchor
+                anchor={row.anchor}
+                displayed={
+                  row.anchor?.preimage ===
+                  [
+                    row.design || "",
+                    row.units,
+                    row.months,
+                    Date.parse(row.start),
+                    Date.parse(row.end),
+                  ].join("|")
+                }
+              />
               <small>Referencia · {id}</small>
             </section>
           </div>

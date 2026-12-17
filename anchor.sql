@@ -25,7 +25,7 @@ create table public.anchors(
 
 create table public.consent_leaves(
  id bigserial primary key,
- kind text not null check(kind in ('approval','author_reply','license','revocation')),
+ kind text not null check(kind in ('approval','author_reply','license','license_public','revocation')),
  subject uuid not null,
  leaf bytea not null unique check(length(leaf)=32),
  proof jsonb,
@@ -50,6 +50,18 @@ revoke all on public.consent_leaves from anon,authenticated;
 revoke all on public.anchors from anon,authenticated;
 grant select on public.anchors to anon,authenticated;
 
+-- Preimagen publica de una licencia: solo campos que la pagina de
+-- verificacion ya muestra. Deliberadamente excluye el importe acordado, que
+-- sigue siendo privado entre comprador y colectivo.
+-- Los instantes van en milisegundos epoch, no en texto ISO: evita que un
+-- cambio de formato o de precision rompa pruebas ya emitidas.
+create or replace function public.public_payload(r public.requests)
+returns text language sql immutable set search_path='' as $$
+ select concat_ws('|', coalesce(r.design_id::text,''), r.units::text, r.months::text,
+  floor(extract(epoch from r.accepted_at)*1000)::bigint::text,
+  floor(extract(epoch from r.expires_at)*1000)::bigint::text);
+$$;
+
 -- Registro de una hoja. Idempotente: la misma evidencia no se ancla dos veces.
 create or replace function public.record_leaf(k text, s uuid, payload text)
 returns void language sql security definer set search_path='' as $$
@@ -67,9 +79,10 @@ language sql stable security definer set search_path='' as $$
  'company',case when r.sample is null then r.company end,'units',r.units,'months',r.months,
  'start',r.accepted_at,'end',r.expires_at,'active',now()>=r.accepted_at and now()<r.expires_at,
  'anchor',(select jsonb_build_object('leaf',encode(c.leaf,'hex'),'proof',c.proof,
-    'root',encode(a.root,'hex'),'tx',a.tx_hash,'chain',a.chain_id,'at',a.mined_at)
+    'root',encode(a.root,'hex'),'tx',a.tx_hash,'chain',a.chain_id,'at',a.mined_at,
+    'kind',c.kind,'subject',c.subject,'preimage',public.public_payload(r))
    from public.consent_leaves c join public.anchors a on a.id=c.anchor_id
-   where c.subject=r.id and c.kind='license' and a.tx_hash is not null))
+   where c.subject=r.simulated_code and c.kind='license_public' and a.tx_hash is not null))
  from public.requests r left join public.designs d on d.id=r.design_id
  where r.simulated_code=code and (r.sample is not null or (d.status='approved' and r.status='approved'));
 $$;
@@ -109,11 +122,17 @@ begin
   if not(r.sector=any(public.sector_options())) or exists(select from public.sector_rules where collective=g and r.sector=any(blocked)) then raise exception 'sector_blocked';end if;
  end if;
  code:=gen_random_uuid();
- update public.requests set agreed_fee=fee,simulated_code=code,accepted_at=now(),expires_at=now()+make_interval(months=>r.months) where id=r.id;
+ -- returning repuebla r con accepted_at y expires_at ya calculados, que la
+ -- hoja publica necesita como parte de su preimagen.
+ update public.requests set agreed_fee=fee,simulated_code=code,accepted_at=now(),expires_at=now()+make_interval(months=>r.months)
+  where id=r.id returning * into r;
  -- Las muestras demo no se anclan: no representan consentimiento real.
  if r.sample is null then
   perform public.record_leaf('license',r.id,
    r.design_id::text||'|'||fee::text||'|'||r.months::text||'|'||code::text);
+  -- Hoja publica: su preimagen es exactamente lo que muestra la pagina de
+  -- verificacion, para que cualquiera pueda recalcularla sin conocer el importe.
+  perform public.record_leaf('license_public',code,public.public_payload(r));
  end if;
  return code;
 end $$;

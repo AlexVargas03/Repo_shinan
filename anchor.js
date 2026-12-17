@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { Buffer } from "node:buffer";
 
 // Separacion de dominio: una hoja y un nodo interno nunca comparten preimagen.
 const LEAF = 0x00,

@@ -141,3 +141,41 @@ dialog a.back {
   color: var(--rust);
   font-weight: 650;
 }
+
+.anchor {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #d9d2c7;
+  background: #f7f4ef;
+}
+.anchor.ok {
+  border-color: #1f7a4d;
+  background: #eef7f1;
+}
+.anchor.no-cuadra {
+  border-color: #b4321f;
+  background: #fbefec;
+}
+.anchor small {
+  display: block;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: #5c544a;
+}
+.anchor.ok small {
+  color: #1f7a4d;
+}
+.anchor.no-cuadra small {
+  color: #b4321f;
+}
+.anchor p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.anchor a {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}

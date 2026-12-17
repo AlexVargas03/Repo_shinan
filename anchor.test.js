@@ -82,3 +82,73 @@ test("Entradas invalidas se rechazan sin falsos positivos", () => {
   assert.ok(!verifyProof(hoja(0), [{ hash: "zz", right: true }], t.root));
   assert.ok(!verifyProof(hoja(0), [{ hash: "ab", right: true }], t.root));
 });
+
+test("El verificador del navegador coincide con el del servidor", async () => {
+  const web = await import("./verify.js");
+  for (const [k, s, p] of [
+    ["license", "a", "b"],
+    ["approval", "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "d|1900|12|c"],
+    ["revocation", "x", "ñ · tildes y unicode 漢字"],
+  ])
+    assert.equal(
+      Buffer.from(await web.leafHash(k, s, p)).toString("hex"),
+      leafHash(k, s, p).toString("hex"),
+      `${k}/${s}`,
+    );
+});
+
+test("checkAnchor acepta la prueba buena y rechaza el resto", async () => {
+  const { checkAnchor } = await import("./verify.js");
+  const hojas = lote(6),
+    t = buildTree(hojas),
+    objetivo = leafHash("license", "00000000-0000-4000-8000-000000000002", "x"),
+    anchor = {
+      leaf: objetivo.toString("hex"),
+      proof: proofFor(t, objetivo),
+      root: t.root.toString("hex"),
+      tx: "0x" + "a".repeat(64),
+    };
+  assert.equal(
+    await checkAnchor(anchor, "license", "00000000-0000-4000-8000-000000000002", "x"),
+    "ok",
+  );
+  // Datos distintos de los anclados: la pagina debe marcar que no cuadra.
+  assert.equal(
+    await checkAnchor(anchor, "license", "00000000-0000-4000-8000-000000000002", "y"),
+    "no-cuadra",
+  );
+  assert.equal(
+    await checkAnchor({ ...anchor, root: "f".repeat(64) }, "license", "00000000-0000-4000-8000-000000000002", "x"),
+    "no-cuadra",
+  );
+  // Sin transaccion todavia no hay nada que verificar: pendiente, no valido.
+  for (const malo of [null, {}, { ...anchor, tx: null }, { ...anchor, proof: "x" }, { ...anchor, proof: [{ hash: "zz" }] }])
+    assert.equal(
+      await checkAnchor(malo, "license", "00000000-0000-4000-8000-000000000002", "x"),
+      "incompleto",
+    );
+});
+
+// La pagina de verificacion recompone esta misma cadena desde lo que muestra
+// en pantalla y la compara con la preimagen declarada por el servidor. Si los
+// dos formatos se separan, el sello pasa a 'no cuadra' sin aviso: este test
+// fija el contrato con public_payload() de anchor.sql.
+test("La preimagen publica mantiene su formato", () => {
+  const fila = {
+    design: "a1b2c3d4-0000-4000-8000-000000000001",
+    units: 250,
+    months: 12,
+    start: "2026-12-17T10:30:45.123456+00:00",
+    end: "2027-12-17T10:30:45.123456+00:00",
+  };
+  const armar = (r) =>
+    [r.design || "", r.units, r.months, Date.parse(r.start), Date.parse(r.end)].join("|");
+  assert.equal(
+    armar(fila),
+    "a1b2c3d4-0000-4000-8000-000000000001|250|12|1797503445123|1829039445123",
+  );
+  // Postgres trunca los microsegundos con floor; Date.parse tambien descarta
+  // lo que pasa del milisegundo. Ambos deben dar el mismo entero.
+  assert.equal(Date.parse(fila.start), Math.floor(Date.parse(fila.start)));
+  assert.equal(armar({ ...fila, design: null }).startsWith("|250|"), true);
+});
