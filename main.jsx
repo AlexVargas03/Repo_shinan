@@ -710,7 +710,13 @@ function App() {
             />
           )}
           {page === "panel" && (
-            <Panel work={work} retry={retry} user={user} open={open} />
+            <Panel
+              designs={designs}
+              work={work}
+              retry={retry}
+              user={user}
+              open={open}
+            />
           )}
           {page === "authorize" && (
             <Authorize

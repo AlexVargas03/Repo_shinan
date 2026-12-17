@@ -239,7 +239,10 @@ export function Authorize({ item, user, online, done, open, work }) {
 const Statement = React.lazy(() =>
   import("./License").then((m) => ({ default: m.Statement })),
 );
-export function Panel({ work, retry, user, open }) {
+export function Panel({ designs = [], work, retry, user, open }) {
+  const published = designs.filter(
+    (d) => work.groups?.includes(d.collective) && d.status === "approved",
+  );
   const [fees, change] = useState({});
   const [lists, setLists] = useState({});
   const blocked = (r) => lists[r.collective]?.includes(r.sector);
@@ -295,6 +298,34 @@ export function Panel({ work, retry, user, open }) {
         {work.groups?.join(" · ") ||
           "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
       </p>
+      {work.groups?.length > 0 && (
+        <section>
+          <h3>Obras publicadas ({published.length})</h3>
+          <p>
+            Las obras del catálogo ya no requieren autorización. Abre una ficha
+            para ver su pasaporte.
+          </p>
+          {published.map((d) => (
+            <div className="member" key={d.id}>
+              <a
+                className="back"
+                href={passportPath(d.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {d.title} ↗
+              </a>
+              <small>{d.collective}</small>
+            </div>
+          ))}
+          {!published.length && (
+            <p>
+              No hay obras en el catálogo de este dispositivo. Pulsa Actualizar
+              para comprobarlo.
+            </p>
+          )}
+        </section>
+      )}
       <p role="status">{message}</p>
       {work.groups?.length > 0 && (
         <React.Suspense fallback={<p>Cargando…</p>}>

@@ -120,7 +120,7 @@ export default function Passport({ id, demos }) {
               <div className={"signal " + (demo ? "" : "green")}>
                 {demo
                   ? "Demostración · Imagen generada con IA y relato ficticio."
-                  : "Publicación aprobada por el colectivo"}
+                  : "Obra publicada en el catálogo de SHINAN"}
               </div>
               {!demo && (
                 <>

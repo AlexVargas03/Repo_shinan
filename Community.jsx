@@ -185,7 +185,7 @@ export function Community({ work, user, retry, rep = false }) {
                 </label>
                 <p>
                   {t.direct
-                    ? "Los integrantes pueden publicar con su consentimiento."
+                    ? "Los diseños verdes de integrantes aprobados pasan directamente al catálogo. Desmarca esta opción para revisar cada nuevo envío antes de publicarlo."
                     : "El colectivo revisa cada obra antes de mostrarla."}
                 </p>
                 <b>Integrantes y solicitudes</b>
