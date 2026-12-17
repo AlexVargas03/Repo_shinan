@@ -567,6 +567,28 @@ function App() {
       <footer className="wrap">
         SHINAN · Las seis muestras iniciales son ilustraciones generadas con IA,
         sin atribución ni derechos comerciales.
+        <details className="photoCredit">
+          <summary>Créditos fotográficos</summary>Textiles de Iquitos ·
+          LukeHancock · Wikimedia Commons. Fotos redimensionadas y convertidas a
+          WebP bajo{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">
+            CC BY-SA 4.0
+          </a>
+          .{" "}
+          {[4, 1, 2].map((n) => (
+            <a
+              key={n}
+              href={
+                "https://commons.wikimedia.org/wiki/File:Shipibo-art-" +
+                n +
+                ".jpg"
+              }
+            >
+              {" "}
+              Shipibo-art-{n}{" "}
+            </a>
+          ))}
+        </details>
       </footer>
       {page && (
         <Modal
@@ -589,40 +611,36 @@ function App() {
               <small>PUEBLO SHIPIBO-KONIBO</small>
               <h2>Diseños sagrados y restringidos</h2>
               <p>
-                El kené es un arte de trazos y patrones que expresa la memoria
-                del pueblo shipibo-konibo. Su significado espiritual no implica
-                que toda obra esté prohibida para la venta.
+                Textiles shipibo de Iquitos. Estas piezas ilustran el kené y sus
+                colores. No se ha confirmado que estén restringidas.
               </p>
               <div className="culturalGuide">
-                <h3>La piel de la serpiente cósmica</h3>
-                <p>
-                  En la exposición <em>Maya maya bainkin</em>, las artistas
-                  presentaron obras con patrones de kené inspirados en la piel
-                  de la serpiente cósmica. El nombre de la muestra proviene de
-                  un canto sagrado vinculado a la sanación.
-                </p>
-                <a
-                  href="https://elcomercio.pe/luces/arte/arte-kene-hecho-por-mujeres-ideas-indigenas-que-inspiran-al-futuro-shipibo-conibo-noticia/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ver las obras en El Comercio ↗
-                </a>
-                <hr />
-                <h3>Olinda Silvano y la moda</h3>
-                <p>
-                  La artista shipibo-konibo explica el carácter sagrado de los
-                  diseños y pide a las marcas que reconozcan la autoría y paguen
-                  a las artesanas por su trabajo.
-                </p>
-                <a
-                  href="https://elperuano.pe/noticia/301875-olinda-silvano-los-disenadores-son-bienvenidos-siempre-que-den-el-credito-a-nuestra-cultura"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Leer la entrevista en El Peruano ↗
-                </a>
+                <figure>
+                  <img
+                    src="/shipibo-4.webp"
+                    alt="Detalle de un tejido oscuro con un círculo granate, líneas turquesa y cruces anaranjadas"
+                  />
+                  <figcaption>Geometría en granate y turquesa</figcaption>
+                </figure>
+                <figure>
+                  <img
+                    src="/shipibo-1.webp"
+                    alt="Líneas oscuras entrelazadas sobre una tela beige con borde geométrico"
+                  />
+                  <figcaption>Trazos sobre fondo natural</figcaption>
+                </figure>
+                <figure>
+                  <img
+                    src="/shipibo-2.webp"
+                    alt="Textil circular negro con figuras simétricas azules, verdes y rojas"
+                  />
+                  <figcaption>Simetría y contraste</figcaption>
+                </figure>
               </div>
+              <p>
+                Algunos patrones de kené se inspiran en la piel de la serpiente
+                cósmica. El color por sí solo no indica si un diseño es sagrado.
+              </p>
               <p>
                 <strong>¿Cuándo se aplica el semáforo rojo?</strong>
                 <br />
