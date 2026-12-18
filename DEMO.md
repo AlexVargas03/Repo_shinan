@@ -127,9 +127,29 @@ Abrir `/?licencia=<codigo>`. Debe aparecer el sello verde **ANCLADO EN CADENA**
 con enlace a Basescan.
 
 El sello compara la preimagen que devuelve el servidor contra la que la pagina
-reconstruye en pantalla. Para ver el caso rojo **LOS DATOS NO COINCIDEN CON LO
-ANCLADO**, alterar la respuesta del servidor en el inspector (por ejemplo
-`units`). Ese contraste es la parte que conviene mostrar: prueba que el sello
+reconstruye en pantalla.
+
+Para ver el caso rojo **LOS DATOS NO COINCIDEN CON LO ANCLADO**, no sirve
+interceptar la respuesta desde el inspector: la pagina lee el codigo de la URL
+una sola vez al cargar el modulo (main.jsx), asi que navegar dentro de la SPA no
+vuelve a pedir los datos. Hay que alterar el dato en origen, que ademas es el
+ataque real que esto detecta. En el SQL Editor:
+
+```sql
+update public.requests set units = 5000
+ where simulated_code = '<codigo de la licencia>';
+```
+
+Recargar la pagina: el sello se pone rojo. Para dejarlo como estaba:
+
+```sql
+update public.requests set units = 250
+ where simulated_code = '<codigo de la licencia>';
+```
+
+Cambiar `units` no dispara ningun trigger (`two_keys` y `sector_review` solo
+escuchan `status`) ni vuelve a grabar hojas, asi que la alteracion es limpia y
+reversible. Ese contraste es la parte que conviene mostrar: prueba que el sello
 verifica datos y no se limita a dibujarse.
 
 Estados posibles:
@@ -139,6 +159,29 @@ Estados posibles:
 | verde · ANCLADO EN CADENA | la raiz esta en la cadena y los datos cuadran |
 | rojo · LOS DATOS NO COINCIDEN | hay raiz, pero lo mostrado no corresponde |
 | sin sello | la hoja existe y aun no entra en una raiz anclada |
+
+## Resultado de la corrida del 18/12/2026
+
+El recorrido se ejecuto entero contra el proyecto de prueba
+`bdkzkvnufwfjalndbjdt` y quedo verificado en cadena.
+
+| Elemento | Valor |
+| --- | --- |
+| Colectivo | `Demo · Taller del rio · 5d89a452` |
+| Obra | `Cauce de la quebrada` · `ec987bd0-182a-4e66-b3c4-ea1c194a8ded` |
+| Licencia | `3798fcc9-edb5-468e-88cd-5e292e0edbca` · S/ 4800 · 250 prendas · 12 meses |
+| Hojas ancladas | 4 (`approval`, `author_reply`, `license`, `license_public`) |
+| Raiz | `6b8bb5a29417f6cc2c2b82a16bd58419ca1dca4af6d26b0e490ce461eba2aee9` |
+| Transaccion | `0x4fe60fcac805c42b90f809423f012deb58b73a6486993d37e5d3a7464abe3389` |
+| Bloque | 73446186, Base Sepolia |
+| Costo | 0.00000013368 ETH |
+
+La calldata de la transaccion es exactamente la raiz, byte por byte. El
+verificador del navegador (`verify.js`), corrido contra esa raiz, devolvio `ok`
+con los 250 reales y `no-cuadra` tanto con 5000 prendas como con 24 meses.
+
+Las dos firmas se anclan ademas de la licencia: por eso son cuatro hojas y no
+dos. Queda constancia de quien aprobo y cuando, no solo del resultado.
 
 ## Limpieza
 
