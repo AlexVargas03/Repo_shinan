@@ -43,9 +43,9 @@ activado:
 
 | Cuenta | Correo sugerido | Rol en la app |
 | --- | --- | --- |
-| REP | `rep@demo.test` | Representante |
-| ART | `art@demo.test` | Artesano |
-| EMP | `emp@demo.test` | Empresa |
+| REP | `rep@example.com` | Representante |
+| ART | `art@example.com` | Artesano |
+| EMP | `emp@example.com` | Empresa |
 
 Cada cuenta elige su rol dentro de la app en **Mi cuenta > Guardar perfil**. No
 se crean desde el formulario de registro.
