@@ -67,6 +67,16 @@ for (const h of hojas)
     [aid, JSON.stringify(proofFor(tree, Buffer.from(h.leaf, "hex"))), h.id]);
 console.log("raiz publicada    :", tree.root.toString("hex").slice(0, 32) + "…");
 
+// service_role es quien se conecta desde la Edge Function: sin estos
+// permisos la funcion falla con permission denied y no con un error claro.
+for (const t of ["consent_leaves", "anchors"])
+  for (const priv of ["select", "insert", "update"]) {
+    const [r] = await q(
+      "select has_table_privilege('service_role','public.'||$1,$2) as ok", [t, priv]);
+    if (!r.ok) { console.log(`FALLA: service_role no puede ${priv} en ${t}`); process.exit(1); }
+  }
+console.log("permisos service_role : ok");
+
 // Verificacion publica, igual que la pagina
 const [{ verify_simulation: v }] = await q("select public.verify_simulation($1)", [code]);
 const armada = [v.design || "", v.units, v.months, Date.parse(v.start), Date.parse(v.end)].join("|");

@@ -50,6 +50,12 @@ revoke all on public.consent_leaves from anon,authenticated;
 revoke all on public.anchors from anon,authenticated;
 grant select on public.anchors to anon,authenticated;
 
+-- La Edge Function se conecta como service_role: necesita los permisos de
+-- forma explicita. No alcanza con no haberselos revocado, porque los
+-- privilegios por defecto de Supabase pueden no cubrir tablas nuevas.
+grant select,insert,update on public.consent_leaves,public.anchors to service_role;
+grant usage,select on sequence public.consent_leaves_id_seq,public.anchors_id_seq to service_role;
+
 -- Preimagen publica de una licencia: solo campos que la pagina de
 -- verificacion ya muestra. Deliberadamente excluye el importe acordado, que
 -- sigue siendo privado entre comprador y colectivo.
