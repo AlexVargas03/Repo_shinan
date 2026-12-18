@@ -8,7 +8,8 @@
     "test": "node --test pricing.test.js publication.test.js passport.test.js anchor.test.js",
     "test:sql": "node anchor.pgtest.mjs",
     "test:acreditacion": "node acreditacion.pgtest.mjs",
-    "sql:bundle": "node sqlbundle.mjs"
+    "sql:bundle": "node sqlbundle.mjs",
+    "test:registro": "node registro.pgtest.mjs"
   },
   "repository": {
     "type": "git",

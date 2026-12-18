@@ -1,8 +1,14 @@
-// Junta las cuatro migraciones en el orden obligatorio, para pegarlas de una
+// Junta las cinco migraciones en el orden obligatorio, para pegarlas de una
 // sola vez en el SQL Editor de Supabase. El resultado es derivado: no se
 // versiona, se regenera con  npm run sql:bundle
 import { readFileSync, writeFileSync } from "node:fs";
-const partes = ["schema.sql", "community.sql", "anchor.sql", "acreditacion.sql"];
+const partes = [
+  "schema.sql",
+  "community.sql",
+  "anchor.sql",
+  "acreditacion.sql",
+  "registro.sql",
+];
 const salida = "migracion-shinan.sql";
 writeFileSync(
   salida,

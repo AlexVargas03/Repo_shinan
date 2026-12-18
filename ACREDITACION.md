@@ -15,11 +15,12 @@ inscribirse en el RNA.
 
 ```sh
 npm run test:acreditacion   # 23 comprobaciones contra Postgres real (PGlite)
-npm run sql:bundle          # regenera migracion-shinan.sql con los cuatro archivos
+npm run test:registro       # 30 comprobaciones de la ficha pública
+npm run sql:bundle          # regenera migracion-shinan.sql con los cinco archivos
 ```
 
-Luego `acreditacion.sql` en el SQL Editor, después de `schema.sql`,
-`community.sql` y `anchor.sql`.
+Luego, en el SQL Editor y en este orden: `schema.sql`, `community.sql`,
+`anchor.sql`, `acreditacion.sql` y `registro.sql`.
 
 **Es seguro aplicarlo sobre una base en uso.** La exigencia de acreditación
 nace apagada: los colectivos que ya existen siguen operando igual. Para
@@ -97,3 +98,53 @@ esa mayoría. Un abogado tiene que pronunciarse antes del primer registro real.
 Por eso `actas` guarda asistentes y comuneros hábiles, y `acta_quorum()`
 calcula la proporción: la pregunta se puede responder después, pero el dato
 hay que capturarlo desde el principio.
+
+
+## La ficha pública del colectivo
+
+`registro.sql` no cambia ningún dato ni ninguna regla: solo abre una lectura
+pública de lo que ya estaba anclado. Hasta ahora el acta y el reglamento se
+anclaban y no se veían en ninguna parte, de modo que quien escaneaba un QR
+veía la licencia y nada del acuerdo que la sostiene.
+
+La función `public.collective_record(team)` devuelve, sin sesión:
+
+| Qué | De dónde sale |
+| --- | --- |
+| Estado de acreditación, tipo de entidad, partida SUNARP, vigencia de poderes, federación, código BDPI | `communities` |
+| Reglamento de uso con su versión: tarifa mínima, plazo máximo, sectores bloqueados, usos que vuelven a asamblea, atribución, sublicencia, caducidad | `sector_rules` |
+| Cada acta: tipo, número, fecha, quién la certificó, asistencia y huella del archivo | `actas` |
+| Para el reglamento y para cada acta, su prueba de Merkle, la raíz y la transacción | `consent_leaves` + `anchors` |
+
+Solo responde para colectivos con obra publicada: acompaña al catálogo, no es
+un directorio de las comunidades que usan la plataforma.
+
+**Lo que no publica:** quién registró cada acta, el uuid de ninguna persona,
+los nombres de los asistentes, el importe acordado de una licencia y el
+motivo escrito de una revocación.
+
+La **tarifa mínima sí se publica**, a diferencia del importe de cada
+licencia. Es una regla que la asamblea fijó, entra en la preimagen del
+reglamento —sin ella la prueba no se podría recalcular— y publicarla además
+protege: un comprador no puede alegar que no conocía el piso.
+
+### La verificación se hace en el navegador
+
+El navegador no se fía de la preimagen que le manda el servidor: la
+reconstruye con lo que está mostrando en pantalla (`actaPreimage` y
+`frameworkPreimage` en `record.js`) y compara. Si el servidor cambiara un
+dato al vuelo, el sello deja de decir «anclado en cadena» y pasa a decir que
+no coincide.
+
+Eso obliga a que las dos implementaciones de cada preimagen —la de
+`acreditacion.sql` y la de `record.js`— coincidan byte a byte.
+`npm run test:registro` las compara contra Postgres real y falla si se
+separan.
+
+### La revocación deja de ser invisible
+
+`verify_simulation` también cambia: una licencia revocada ya no se declara
+vigente, y la página de verificación muestra la fecha del retiro con su
+prueba. Del motivo sale solo su huella, que es lo que se ancló: basta para
+comprobar el registro sin publicar lo que el colectivo escribió sobre un
+comprador.

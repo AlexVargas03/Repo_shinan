@@ -11,6 +11,17 @@ import {
 import { headers, endpoint } from "./store";
 import { passportPath, validId, qrImage, readDesign } from "./passport";
 import { checkAnchor } from "./verify";
+import {
+  readRecord,
+  actaPreimage,
+  frameworkPreimage,
+  revocationShown,
+  ENTIDAD,
+  CERTIFICA,
+  ACTA,
+  ESTADO,
+  fecha,
+} from "./record";
 import "./passport.css";
 function Code({ id, license = false }) {
   const [qr, set] = useState(""),
@@ -151,6 +162,7 @@ export default function Passport({ id, demos }) {
             </section>
           </div>
           <Code id={id} />
+          <Record collective={demo ? null : entry.collective} />
         </main>
       ) : (
         <section className="empty" role="status">
@@ -213,8 +225,8 @@ function Anchor({ anchor, displayed }) {
       </small>
       {state === "ok" ? (
         <p>
-          Estos datos fueron registrados sin posibilidad de alterarlos despues.
-          La comprobacion se hizo en este navegador.
+          Estos datos fueron registrados sin posibilidad de alterarlos después.
+          La comprobación se hizo en este navegador.
         </p>
       ) : (
         <p>
@@ -224,10 +236,172 @@ function Anchor({ anchor, displayed }) {
       )}
       {url && (
         <a href={url} target="_blank" rel="noreferrer noopener">
-          Ver la transaccion
+          Ver la transacción
         </a>
       )}
     </div>
+  );
+}
+// Ficha publica del colectivo. Acompana al pasaporte y a la verificacion:
+// una licencia anclada no dice por si sola bajo que acuerdo se emitio.
+// Cada bloque reconstruye su preimagen con lo que se esta mostrando y se la
+// pasa a Anchor: si el servidor cambiara un dato, el sello deja de decir
+// "anclado" y pasa a decir que no coincide.
+function Framework({ f }) {
+  return (
+    <>
+      <h3>Reglamento de uso · versión {f.version}</h3>
+      <ul className="rules">
+        <li>
+          {f.min_fee != null
+            ? "Tarifa mínima de S/ " + f.min_fee + " por licencia"
+            : "Sin tarifa mínima acordada"}
+        </li>
+        <li>
+          {f.max_months != null
+            ? "Plazo máximo de " + f.max_months + " meses"
+            : "Sin plazo máximo acordado"}
+        </li>
+        <li>
+          {f.attribution
+            ? "Atribución obligatoria al colectivo"
+            : "Atribución no exigida"}
+        </li>
+        <li>
+          {f.sublicense
+            ? "Se permite sublicenciar"
+            : "No se permite sublicenciar"}
+        </li>
+        {f.blocked?.length > 0 && (
+          <li>Sectores bloqueados: {f.blocked.join(", ")}</li>
+        )}
+        {f.forbidden?.length > 0 && (
+          <li>Usos que vuelven a asamblea: {f.forbidden.join(", ")}</li>
+        )}
+        <li>
+          {f.valid_until
+            ? "Vigente hasta " +
+              fecha(f.valid_until) +
+              (f.current ? "" : " · vencido")
+            : "Sin fecha de caducidad"}
+        </li>
+      </ul>
+      <Anchor
+        anchor={f.anchor}
+        displayed={f.anchor?.preimage === frameworkPreimage(f)}
+      />
+    </>
+  );
+}
+function ActaCard({ a }) {
+  return (
+    <div className="acta">
+      <h4>
+        {ACTA[a.kind] || a.kind} N.º {a.number}
+      </h4>
+      <p>
+        Celebrada el {fecha(a.held_on)} · Certificada por{" "}
+        {CERTIFICA[a.certified_by] || a.certified_by}
+        {a.quorum != null &&
+          " · Asistieron " +
+            a.attendees +
+            " de " +
+            a.comuneros +
+            " comuneros (" +
+            Math.round(a.quorum * 100) +
+            " %)"}
+      </p>
+      <p className="hash">Huella del acta · {a.file_hash}</p>
+      <Anchor
+        anchor={a.anchor}
+        displayed={a.anchor?.preimage === actaPreimage(a)}
+      />
+    </div>
+  );
+}
+export function Record({ collective }) {
+  const [record, set] = useState(undefined);
+  useEffect(() => {
+    if (!collective) {
+      set(null);
+      return;
+    }
+    const c = new AbortController();
+    set(undefined);
+    readRecord(
+      collective,
+      endpoint,
+      headers,
+      AbortSignal.any([c.signal, AbortSignal.timeout(15000)]),
+    )
+      .then((d) => {
+        if (!c.signal.aborted) set(d);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) set(false);
+      });
+    return () => c.abort();
+  }, [collective]);
+  if (record === null) return null;
+  if (!record)
+    return (
+      <section className="record" role="status">
+        <small>REGISTRO DEL COLECTIVO</small>
+        <p>
+          {record === undefined
+            ? "Consultando el registro del colectivo…"
+            : "No se pudo consultar el registro del colectivo."}
+        </p>
+      </section>
+    );
+  const [label, tone] = ESTADO[record.status] || [record.status, ""];
+  const facts = [
+    ["Tipo de organización", ENTIDAD[record.entity] || record.entity],
+    ["Partida SUNARP", record.partida],
+    [
+      "Vigencia de poderes",
+      record.powers_until &&
+        fecha(record.powers_until) +
+          (record.powers_valid === false ? " · vencida" : ""),
+    ],
+    ["Federación", record.federation],
+    ["Código BDPI", record.bdpi],
+  ].filter(([, v]) => v);
+  return (
+    <section className="record">
+      <small>REGISTRO DEL COLECTIVO</small>
+      <h2>{record.collective}</h2>
+      <div className={"signal " + tone}>{label}</div>
+      {facts.length > 0 && (
+        <dl className="facts">
+          {facts.map(([k, v]) => (
+            <React.Fragment key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      )}
+      {record.framework ? (
+        <Framework f={record.framework} />
+      ) : (
+        <p>
+          Este colectivo todavía no ha aprobado en asamblea un reglamento de
+          uso.
+        </p>
+      )}
+      <h3>Actas de asamblea</h3>
+      {record.actas.length > 0 ? (
+        record.actas.map((a) => <ActaCard key={a.id} a={a} />)
+      ) : (
+        <p>Sin actas registradas.</p>
+      )}
+      <p className="limits">
+        El acta en papel la conserva la comunidad. Aquí se publica solo su
+        huella digital, que permite comprobar que el documento no cambió
+        después de registrarse.
+      </p>
+    </section>
   );
 }
 export function Verify({ id, demos }) {
@@ -286,10 +460,12 @@ export function Verify({ id, demos }) {
             <section>
               <small>LICENCIA TEMPORAL · PRUEBA</small>
               <h1>{title}</h1>
-              <div className="signal">
-                {row.active
-                  ? "Plazo simulado vigente"
-                  : "Plazo simulado vencido"}{" "}
+              <div className={"signal " + (row.revoked ? "red" : "")}>
+                {row.revoked
+                  ? "Licencia retirada por el colectivo"
+                  : row.active
+                    ? "Plazo simulado vigente"
+                    : "Plazo simulado vencido"}{" "}
                 · Sin validez legal
               </div>
               <h3>{row.collective || "Comunidad de prueba"}</h3>
@@ -324,10 +500,25 @@ export function Verify({ id, demos }) {
                   ].join("|")
                 }
               />
+              {row.revoked && (
+                <>
+                  <h3>Retiro de la licencia</h3>
+                  <p>
+                    El colectivo retiró esta licencia el{" "}
+                    {format(row.revoked.at)} (hora de Lima). El motivo queda
+                    en poder de la comunidad: de él solo se ancló su huella.
+                  </p>
+                  <Anchor
+                    anchor={row.revoked.anchor}
+                    displayed={revocationShown(row.revoked)}
+                  />
+                </>
+              )}
               <small>Referencia · {id}</small>
             </section>
           </div>
           <Code id={id} license />
+          <Record collective={row.collective} />
         </main>
       ) : (
         <section className="empty">
