@@ -41,10 +41,13 @@ const [{ id: req }] = await q(`insert into public.requests
  values(gen_random_uuid(),$1,'Marca Textil Demo SAC','demo@marca.pe','Coleccion capsula',$2,
  'Moda y textiles','MYPE',250,12,'Peru') returning id`, [design, buyer]);
 
-// Las dos firmas: representante del colectivo y autora
-await q("insert into public.signatures(request_id,representative,author_id,author_at) values($1,$2,$3,now())", [req, rep, autora]);
-await q("update public.requests set status='approved', agreed_fee=1900 where id=$1", [req]);
-console.log("solicitud aprobada con doble firma\n");
+// Las dos autorizaciones, por sus funciones reales: cada una debe dejar hoja
+await como(rep);
+await q("select public.approve_quote($1,1900)", [req]);
+await como(autora);
+await q("select public.author_reply($1,true)", [req]);
+const previas = await q("select kind from public.consent_leaves order by kind");
+console.log("hojas de autorizacion:", previas.map((h) => h.kind).join(", ") || "NINGUNA");
 
 // Emision
 await como(buyer);
@@ -52,6 +55,7 @@ const [{ simulate_checkout: code }] = await q("select public.simulate_checkout($
 console.log("licencia emitida  :", code);
 const hojas = await q("select id,kind,encode(leaf,'hex') as leaf from public.consent_leaves order by kind");
 console.log("hojas ancladas    :", hojas.map((h) => h.kind).join(", "));
+if (hojas.length !== 4) { console.log("FALLA: se esperaban 4 hojas"); process.exit(1); }
 
 // Lo que hara la Edge Function
 const tree = buildTree(hojas.map((h) => Buffer.from(h.leaf, "hex")));

@@ -11,7 +11,9 @@ unicamente prueba que *algo* existia en ese momento.
 
 ## Que se ancla
 
-Cada licencia emitida produce dos hojas en el mismo arbol:
+Cada solicitud produce cuatro hojas en el mismo arbol: la aprobacion del
+colectivo, la respuesta de la persona autora (tanto el si como el no), y las
+dos de la licencia emitida:
 
 | Hoja | Preimagen | Quien puede verificarla |
 | --- | --- | --- |

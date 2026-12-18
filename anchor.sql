@@ -139,3 +139,40 @@ end $$;
 
 revoke all on function public.simulate_checkout(uuid,integer,boolean) from public,anon,authenticated;
 grant execute on function public.simulate_checkout(uuid,integer,boolean) to authenticated;
+
+-- Las dos autorizaciones que preceden a la licencia. Cuerpos identicos a los
+-- de community.sql salvo el perform final: quedan en la misma transaccion que
+-- la decision, asi no puede existir una aprobacion sin su hoja.
+-- El uuid de quien decide entra en la preimagen, no en la cadena: la hoja
+-- prueba quien autorizo sin publicarlo.
+create or replace function public.approve_quote(target_id uuid,fee integer) returns void language plpgsql security definer set search_path='' as $$
+declare dsg uuid;
+begin
+ if fee is null or fee not between 1 and 10000000 then raise exception 'invalid_fee';end if;
+ update public.requests r set agreed_fee=fee,status='pending'
+ from public.designs d,public.ownership o,public.delegates g
+ where r.id=target_id and d.id=r.design_id and d.status='approved' and r.status='pending' and r.agreed_fee is null
+ and o.design=d.id and o.creator<>auth.uid() and g.member=auth.uid() and g.collective=d.collective and r.buyer<>auth.uid();
+ if not found then raise exception 'unavailable';end if;
+ insert into public.signatures(request_id,representative) values(target_id,auth.uid());
+ select design_id into dsg from public.requests where id=target_id;
+ perform public.record_leaf('approval',target_id,
+  dsg::text||'|'||fee::text||'|'||auth.uid()::text);
+end $$;
+
+create or replace function public.author_reply(target_id uuid,accept boolean) returns void language plpgsql security definer set search_path='' as $$
+declare v text:=case when accept then 'approved' else 'rejected' end;
+begin
+ perform 1 from public.requests r join public.ownership o on o.design=r.design_id join public.signatures s on s.request_id=r.id
+ where r.id=target_id and r.status='pending' and o.creator=auth.uid() and s.representative<>auth.uid() and r.buyer<>auth.uid() for update of r;
+ if not found then raise exception 'unavailable';end if;
+ update public.signatures set author_id=auth.uid(),author_at=now() where request_id=target_id;
+ update public.requests set status=v where id=target_id;
+ insert into public.decisions(target,reviewer,verdict) values(target_id,auth.uid(),v);
+ -- Se ancla tambien el rechazo: que una autora dijera que no, y cuando, es
+ -- evidencia tan relevante como el si.
+ perform public.record_leaf('author_reply',target_id,v||'|'||auth.uid()::text);
+end $$;
+
+revoke all on function public.approve_quote(uuid,integer),public.author_reply(uuid,boolean) from public,anon;
+grant execute on function public.approve_quote(uuid,integer),public.author_reply(uuid,boolean) to authenticated;
