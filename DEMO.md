@@ -68,6 +68,10 @@ queda pendiente de validacion manual y no sirve para la demo.
    colectivo con **Autorización colectiva**.
 4. Como REP, aprobar la obra. Queda en `approved` y aparece en el catalogo.
 
+La foto no necesita ningun bucket de Storage: viaja como JPEG en base64 dentro
+de la propia columna `designs.photo`. El editor reconvierte a JPEG cualquier
+imagen que elijas, asi que el formato de origen da igual.
+
 `communities.direct` viene en `false`, asi que la obra no se auto-aprueba. Para
 saltarse este paso en demos repetidas, REP puede activar la politica de
 publicacion directa del colectivo.
