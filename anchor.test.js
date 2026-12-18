@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Buffer } from "node:buffer";
 import {
   leafHash,
   nodeHash,
@@ -160,4 +161,19 @@ test("La copia que despliega la Edge Function es identica a anchor.js", () => {
   const raiz = readFileSync("anchor.js", "utf8");
   const copia = readFileSync("supabase/functions/anchor/merkle.js", "utf8");
   assert.equal(copia, raiz, "correr: cp anchor.js supabase/functions/anchor/merkle.js");
+});
+
+// La Edge Function recibe las hojas de Postgres como Uint8Array plano, no
+// como Buffer. Buffer.compare y .equals no existen ahi: el arbol tiene que
+// funcionar con los dos tipos.
+test("El arbol acepta Uint8Array plano, no solo Buffer", () => {
+  const comoBuffer = lote(5);
+  const comoUint8 = comoBuffer.map((b) => Uint8Array.from(b));
+  for (const h of comoUint8) assert.ok(!(h instanceof Buffer), "debe ser Uint8Array");
+  const a = buildTree(comoBuffer).root;
+  const b = buildTree(comoUint8).root;
+  assert.deepEqual(Uint8Array.from(a), Uint8Array.from(b), "misma raiz");
+  const t = buildTree(comoUint8);
+  for (const h of comoUint8)
+    assert.ok(verifyProof(h, proofFor(t, h), t.root), "prueba con Uint8Array");
 });
