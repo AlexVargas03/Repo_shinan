@@ -1,7 +1,13 @@
 import { get, set, values } from "idb-keyval";
-const endpoint = "https://gauapzfyayqlrxicylue.supabase.co/rest/v1/designs";
+// El backend es configurable para poder apuntar la app a la base de PRUEBA sin
+// tocar codigo: se definen en .env.local (ver DEMO.md). Sin esas variables la
+// app sigue hablando con el proyecto de produccion, que es el comportamiento
+// historico.
+const env = import.meta.env || {};
+const origin = env.VITE_SUPABASE_URL || "https://gauapzfyayqlrxicylue.supabase.co";
+const endpoint = origin.replace(/\/+$/, "") + "/rest/v1/designs";
 const headers = {
-  apikey: "sb_publishable_TyfkoX6aI8vTA95iuMHhIg_5hxizhk4",
+  apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_TyfkoX6aI8vTA95iuMHhIg_5hxizhk4",
   "Content-Type": "application/json",
 };
 export async function save(item) {

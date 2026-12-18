@@ -1,0 +1,153 @@
+# Demo de anclaje · guia de ejecucion
+
+Recorrido completo para mostrar una licencia real emitida en la app y su sello
+verde **ANCLADO EN CADENA**. El anclaje ya quedo probado de punta a punta contra
+Base Sepolia; lo que falta aqui es pasar una licencia por el flujo de
+consentimiento colectivo en lugar de hojas sinteticas.
+
+Las **muestras** (`sample`) no se anclan a proposito: no representan
+consentimiento real. Por eso la demo exige el flujo completo y **tres cuentas
+distintas**. La base lo impone, no la interfaz:
+
+- `two_keys` rechaza que el comprador sea autor o representante (`separate_buyer`).
+- `approve_quote` exige `representante <> autor`.
+- `author_reply` exige `autor <> representante`.
+
+## 0 · Apuntar la app al proyecto de prueba
+
+La app trae el proyecto de produccion por defecto. Para la demo:
+
+```sh
+cp .env.example .env.local
+```
+
+y rellenar con los datos de **Supabase > Project Settings > API Keys** del
+proyecto de pruebas:
+
+```
+VITE_SUPABASE_URL=https://bdkzkvnufwfjalndbjdt.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+`.env.local` esta en `.gitignore`. No hace falta tocar codigo ni desplegar la
+funcion `register`: las cuentas se crean a mano en el paso 1.
+
+```sh
+npm run dev
+```
+
+## 1 · Crear las tres cuentas
+
+En **Supabase > Authentication > Users > Add user**, con *Auto Confirm User*
+activado:
+
+| Cuenta | Correo sugerido | Rol en la app |
+| --- | --- | --- |
+| REP | `rep@demo.test` | Representante |
+| ART | `art@demo.test` | Artesano |
+| EMP | `emp@demo.test` | Empresa |
+
+Cada cuenta elige su rol dentro de la app en **Mi cuenta > Guardar perfil**. No
+se crean desde el formulario de registro.
+
+## 2 · REP crea el colectivo
+
+1. Entrar como REP y poner el rol **Representante**.
+2. **Crear comunidad**, modalidad **Demostración · Activación inmediata**.
+3. La base genera un nombre tipo `Demo · Taller del río · 1a2b3c4d`.
+   Copiarlo entero, con los espacios y los puntos: ART lo necesita exacto.
+
+La modalidad demo inserta a REP como delegado en el acto. La modalidad *Real*
+queda pendiente de validacion manual y no sirve para la demo.
+
+## 3 · ART entra al colectivo y publica una obra
+
+1. Entrar como ART, rol **Artesano**, y solicitar ingreso con el nombre exacto.
+2. Como REP, aprobar la solicitud en **Integrantes y solicitudes**.
+3. Como ART, crear la obra en el estudio (material ficticio) y enviarla al
+   colectivo con **Autorización colectiva**.
+4. Como REP, aprobar la obra. Queda en `approved` y aparece en el catalogo.
+
+`communities.direct` viene en `false`, asi que la obra no se auto-aprueba. Para
+saltarse este paso en demos repetidas, REP puede activar la politica de
+publicacion directa del colectivo.
+
+## 4 · EMP cotiza
+
+Entrar como EMP, rol **Empresa**, abrir la obra en el catalogo y **Cotizar
+diseño**. El sector debe ser **Moda y textiles**: una politica restrictiva
+(`textile_requests_only`) rechaza cualquier otro.
+
+## 5 · Doble firma
+
+1. REP ve la solicitud y acuerda el importe. Esto firma como representante y
+   graba la hoja `approval`.
+2. ART ve la oferta y la acepta. Esto firma como autor, graba la hoja
+   `author_reply` y pasa la solicitud a `approved`.
+
+Si falta cualquiera de las dos firmas, el paso siguiente falla con
+`two_keys_required`. Ese es el invariante central del proyecto.
+
+## 6 · EMP simula el pago
+
+En la pantalla de licencias, simular el pago. En esa misma transaccion
+`simulate_checkout` emite el codigo y graba **dos hojas**:
+
+- `license` — incluye el importe. La verifican comprador y colectivo.
+- `license_public` — sin importe. La verifica cualquiera.
+
+Sin hoja no hay licencia: se graban en la misma transaccion que el codigo.
+
+## 7 · Anclar
+
+```powershell
+$h = @{ "Authorization" = "Bearer <ANCHOR_INVOKE_SECRET>"; "Content-Type" = "application/json" }
+Invoke-WebRequest -Uri "https://<REF>.supabase.co/functions/v1/anchor" -Method POST -Headers $h -Body "{}" -UseBasicParsing
+```
+
+Respuesta esperada:
+
+```json
+{"anchored":2,"root":"...","tx":"0x..."}
+```
+
+`anchored` cuenta hojas, no licencias: una licencia aporta dos. Una segunda
+llamada debe devolver `{"anchored":0}`.
+
+En produccion esto lo hace `anchor-cron.sql` a las 05:00. Programarlo solo
+despues de confirmar una corrida manual.
+
+## 8 · Verificar
+
+Abrir `/?licencia=<codigo>`. Debe aparecer el sello verde **ANCLADO EN CADENA**
+con enlace a Basescan.
+
+El sello compara la preimagen que devuelve el servidor contra la que la pagina
+reconstruye en pantalla. Para ver el caso rojo **LOS DATOS NO COINCIDEN CON LO
+ANCLADO**, alterar la respuesta del servidor en el inspector (por ejemplo
+`units`). Ese contraste es la parte que conviene mostrar: prueba que el sello
+verifica datos y no se limita a dibujarse.
+
+Estados posibles:
+
+| Estado | Significado |
+| --- | --- |
+| verde · ANCLADO EN CADENA | la raiz esta en la cadena y los datos cuadran |
+| rojo · LOS DATOS NO COINCIDEN | hay raiz, pero lo mostrado no corresponde |
+| sin sello | la hoja existe y aun no entra en una raiz anclada |
+
+## Limpieza
+
+Antes de la demo, borrar las hojas sinteticas de prueba
+(`prueba-de-anclaje-1/2/3`, insertadas dos veces) para que el recorrido quede
+limpio.
+
+## Que prueba y que no
+
+El anclaje demuestra que **un registro existia y no fue alterado** desde la
+fecha de la transaccion. No protege los diseños, no otorga validez legal y no
+verifica que el consentimiento haya sido informado. La propia interfaz lo
+rotula: **SIMULACIÓN · SIN VALIDEZ LEGAL**. Vale la pena decirlo en voz alta
+durante la demo, porque es exactamente lo que el publico tiende a sobreentender.
+
+Detalle tecnico del esquema Merkle: [ANCLAJE.md](ANCLAJE.md).
