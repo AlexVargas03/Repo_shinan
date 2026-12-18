@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { estimate } from "./pricing";
+import { split } from "./record";
 import { passportPath } from "./passport";
 import { QrCode } from "lucide-react";
 import "./license.css";
@@ -13,20 +14,38 @@ const date = (t) =>
     timeStyle: "short",
     timeZone: "America/Lima",
   });
-function Split({ amount }) {
+// El importe acordado va integro al colectivo y el servicio se suma encima: el
+// titular es el total que paga la empresa, no el importe del que se descuenta.
+// Sin 'framework' se aplica el valor por defecto de la plataforma, que es lo
+// mismo que devuelve public.platform_fee cuando el reglamento no fijo comision.
+function Split({ amount, framework }) {
+  const s = split(amount, framework);
+  if (!s) return null;
+  const parte = Math.round((s.community / s.buyerTotal) * 100);
   return (
     <div className="distribution">
       <small>IMPORTE SIMULADO</small>
-      <h3>{money(amount)}</h3>
-      <div className="allocation" />
+      <h3>{money(s.buyerTotal)}</h3>
+      <div
+        className="allocation"
+        style={{
+          background: `linear-gradient(90deg,#276653 ${parte}%,#c76438 ${parte}%)`,
+        }}
+      />
       <div>
-        <span>80 % · Comunidad</span>
-        <b>{money(amount * 0.8)}</b>
+        <span>Para el colectivo · íntegro</span>
+        <b>{money(s.community)}</b>
       </div>
       <div>
-        <span>20 % · SHINAN</span>
-        <b>{money(amount * 0.2)}</b>
+        <span>
+          Servicio SHINAN · {s.bps / 100} %
+          {s.floored ? " · mínimo" : s.capped ? " · tope" : ""}
+        </span>
+        <b>{money(s.commission)}</b>
       </div>
+      {s.fromReglamento && (
+        <small>Comisión fijada en el reglamento del colectivo.</small>
+      )}
     </div>
   );
 }
@@ -217,7 +236,18 @@ export function Statement({ client, demo = false }) {
       )}
       {rows ? (
         <>
-          <Split amount={visible.reduce((sum, r) => sum + r.amount, 0)} />
+          {/* Aqui ya no va un reparto: el colectivo recibe integro cada
+              importe y el servicio lo paga la empresa aparte. Agregar los
+              porcentajes tampoco seria correcto, porque el piso y el tope se
+              aplican por licencia y no sobre la suma. */}
+          <div className="distribution">
+            <small>RECIBIDO POR EL COLECTIVO · SIMULADO</small>
+            <h3>{money(visible.reduce((sum, r) => sum + r.amount, 0))}</h3>
+            <small>
+              Íntegro. El servicio de la plataforma lo paga la empresa por
+              separado.
+            </small>
+          </div>
           <p>{visible.length} operaciones de prueba</p>
           {visible.map((r) => (
             <a
@@ -230,7 +260,7 @@ export function Statement({ client, demo = false }) {
                 <br />
                 <small>{date(r.date)}</small>
               </span>
-              <b>{money(r.amount * 0.8)}</b>
+              <b>{money(r.amount)}</b>
             </a>
           ))}
         </>

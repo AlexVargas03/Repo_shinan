@@ -357,7 +357,7 @@ export function Community({ work, user, retry, rep = false }) {
                 {r.units} prendas · {r.months} meses · {r.territory}
               </p>
               <p>{r.purpose}</p>
-              <b>S/ {r.agreed_fee} · 80 % para el colectivo</b>
+              <b>S/ {r.agreed_fee} · íntegro para el colectivo</b>
               {r.status === "pending" && (
                 <>
                   <p>

@@ -652,8 +652,9 @@ function App() {
               <h3>03 · Colabora</h3>
               <p>
                 Las marcas pueden proponer un uso por un plazo acordado. El
-                reparto sugerido es 80 % para el colectivo y 20 % para SHINAN.
-                La solicitud no concede derechos ni genera cobros.
+                colectivo recibe íntegro el importe acordado; el servicio de la
+                plataforma lo paga la empresa por separado. La solicitud no
+                concede derechos ni genera cobros.
               </p>
             </>
           )}

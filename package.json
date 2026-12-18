@@ -9,7 +9,8 @@
     "test:sql": "node anchor.pgtest.mjs",
     "test:acreditacion": "node acreditacion.pgtest.mjs",
     "sql:bundle": "node sqlbundle.mjs",
-    "test:registro": "node registro.pgtest.mjs"
+    "test:registro": "node registro.pgtest.mjs",
+    "test:comision": "node comision.pgtest.mjs"
   },
   "repository": {
     "type": "git",

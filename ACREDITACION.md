@@ -16,11 +16,12 @@ inscribirse en el RNA.
 ```sh
 npm run test:acreditacion   # 23 comprobaciones contra Postgres real (PGlite)
 npm run test:registro       # 30 comprobaciones de la ficha pública
-npm run sql:bundle          # regenera migracion-shinan.sql con los cinco archivos
+npm run test:comision       # 30 comprobaciones de la comisión
+npm run sql:bundle          # regenera migracion-shinan.sql con los seis archivos
 ```
 
 Luego, en el SQL Editor y en este orden: `schema.sql`, `community.sql`,
-`anchor.sql`, `acreditacion.sql` y `registro.sql`.
+`anchor.sql`, `acreditacion.sql`, `registro.sql` y `comision.sql`.
 
 **Es seguro aplicarlo sobre una base en uso.** La exigencia de acreditación
 nace apagada: los colectivos que ya existen siguen operando igual. Para
@@ -148,3 +149,50 @@ vigente, y la página de verificación muestra la fecha del retiro con su
 prueba. Del motivo sale solo su huella, que es lo que se ancló: basta para
 comprobar el registro sin publicar lo que el colectivo escribió sobre un
 comprador.
+
+## La comisión entra al reglamento
+
+Hasta ahora el 20 % de SHINAN estaba escrito a mano en siete sitios del
+frontend y se descontaba del colectivo. `comision.sql` cambia las dos cosas.
+
+**Se cobra al comprador.** El reglamento dice `min_fee 2000` y eso está
+anclado en cadena; si la comunidad recibiera 1600, el dato publicado sería
+falso. Ahora la comunidad recibe íntegro lo acordado y la empresa paga ese
+importe más el servicio.
+
+**Vive en el reglamento, no en el código.** Tres columnas nuevas en
+`sector_rules`:
+
+| Columna | Qué guarda |
+| --- | --- |
+| `platform_fee_bps` | Comisión en puntos básicos, 0 a 3000 (1500 = 15 %) |
+| `platform_fee_min` | Piso por licencia, en soles |
+| `platform_fee_cap` | Tope por licencia, en soles |
+
+Entran en la preimagen del reglamento, así que la Asamblea las aprueba y
+quedan ancladas: cualquiera puede comprobar qué cobra la plataforma por ese
+colectivo y que fue aceptado. Es el punto más atacable del modelo convertido
+en prueba verificable.
+
+Se cobra con piso y tope porque el trabajo por licencia es casi fijo
+—verificar un acta, revisar el quórum, anclar, sostener el registro— y no
+crece con el importe. El valor por defecto es 15 % con piso de S/ 150 y tope
+de S/ 900; ese tope cae justo en el 15 % de la licencia más cara que la
+plataforma cotiza hoy (S/ 6000), así que todavía no recorta nada.
+
+### Por qué no lleva DEFAULT
+
+`add column platform_fee_bps integer default 1500` habría escrito 1500 en las
+filas existentes. Eso cambia su preimagen y deja sin verificar el reglamento
+que ya está anclado. Las columnas quedan nulas y el valor por defecto se
+resuelve al calcular, nunca al guardar.
+
+Por lo mismo, el grupo de la comisión se agrega **al final** de la preimagen y
+es **todo o nada**: `concat_ws` omite los nulos, de modo que un reglamento sin
+comisión produce exactamente la misma cadena que antes. Y con tres campos
+sueltos `1500|900` sería ambiguo —bps 1500 sin piso con tope 900, o bps 1500
+con piso 900 sin tope—, así que o están los tres o no está ninguno.
+
+`npm run test:comision` aplica las cinco migraciones, ancla un reglamento y
+recién entonces aplica `comision.sql` encima, para comprobar que la hoja ya
+publicada sigue cuadrando. Si la preimagen cambiara un solo byte, falla.

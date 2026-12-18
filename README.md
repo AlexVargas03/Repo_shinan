@@ -40,7 +40,7 @@ En Mis solicitudes, abrir Revisar contrato de prueba, revisar el alcance, acepta
 
 El enlace /?licencia=UUID muestra estado y fechas sin sesión. Para muestras se oculta la empresa. En solicitudes de obras publicadas el nombre empresarial es público con aceptación explícita. Se excluyen contacto, propósito, importes y datos de cuenta. El código de licencia es distinto del QR de origen.
 
-El panel colectivo resume importes de prueba por colectivo y separa 80 % y 20 %. Las muestras se suman aparte en el historial privado del comprador. Ningún registro representa fondos disponibles, firma electrónica ni licencia legalmente exigible. Antes de producción se requieren identidad verificada, revisión jurídica, proveedor de pagos con confirmación de transacciones y conciliación de desembolsos.
+El panel colectivo resume importes de prueba por colectivo y muestra lo recibido integro: la comision la paga la empresa por separado y se calcula con public.platform_fee, que lee el reglamento del colectivo. Las muestras se suman aparte en el historial privado del comprador. Ningún registro representa fondos disponibles, firma electrónica ni licencia legalmente exigible. Antes de producción se requieren identidad verificada, revisión jurídica, proveedor de pagos con confirmación de transacciones y conciliación de desembolsos.
 
 ## Anclaje de consentimiento
 

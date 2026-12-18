@@ -83,6 +83,23 @@ Queda prohibido al licenciatario:
 Cuando la autoría sea colectiva y no exista autora individual identificable,
 la parte correspondiente se integra al fondo comunal.
 
+La contraprestación se recibe **íntegra**: la comisión de la plataforma no se
+descuenta de ella, sino que el licenciatario la paga por separado. Los
+porcentajes de este artículo se aplican, por tanto, sobre el total recibido.
+
+**Comisión de la plataforma, aprobada por la Asamblea**
+
+| Concepto | Valor acordado |
+| --- | --- |
+| Comisión sobre la contraprestación | \_\_\_\_\_\_ % |
+| Monto mínimo por licencia | S/ \_\_\_\_\_\_\_\_ |
+| Monto máximo por licencia | S/ \_\_\_\_\_\_\_\_ |
+
+Esta comisión queda inscrita en el reglamento y se publica junto con él, de
+modo que cualquiera puede comprobar qué cobra la plataforma por esta Comunidad
+y que la Asamblea lo aprobó. Si la Asamblea no fija estos valores, se aplica el
+valor por defecto de la plataforma, que también se publica.
+
 ### Artículo 8 · Procedimiento de autorización
 
 Toda licencia requiere **dos autorizaciones separadas**, de personas
@@ -134,6 +151,7 @@ Si un valor de esta tabla no coincide con el acta, manda el acta.
 | Art. 4 | `sector_rules.forbidden_uses` | Marca para Asamblea los usos sospechosos |
 | Art. 5 | `sector_rules.attribution_required` | Se imprime en el contrato y el pasaporte |
 | Art. 6 | `sector_rules.sublicense_allowed` | Se imprime en el contrato |
+| Art. 7 | `sector_rules.platform_fee_bps` | Comisión de la plataforma, anclada con el reglamento |
 | Art. 8 | `signatures` + `actas` | Exige dos firmas y el acta que las respalda |
 | Art. 9 | `revocations` | Registra y ancla el retiro |
 | Art. 11 | `sector_rules.valid_until` | Vencido, toda solicitud va a Asamblea |

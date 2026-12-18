@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { headers, endpoint } from "./store";
 import { estimate } from "./pricing";
+import { split } from "./record";
 export const client = createClient(new URL(endpoint).origin, headers.apikey);
 export function useBuyer() {
   const [user, set] = useState(null);
@@ -151,7 +152,10 @@ function Result({ data }) {
       <h3>{price ? currency(price) : "A medida"}</h3>
       {price ? (
         <>
-          {currency(price * 0.8)} comunidad · {currency(price * 0.2)} SHINAN
+          {currency(price)} para la comunidad ·{" "}
+          {currency(split(price, null).commission)} de servicio
+          <br />
+          <b>Total a pagar · {currency(split(price, null).buyerTotal)}</b>
         </>
       ) : (
         <>
@@ -159,7 +163,7 @@ function Result({ data }) {
           {data.profile === "Retail" && data.units > 2000 && data.months == 12
             ? "Referencia retail desde S/ 8,000 según territorio."
             : ""}{" "}
-          Reparto 80/20.
+          La comunidad recibe íntegro lo acordado y el servicio se cobra aparte.
         </>
       )}
     </div>

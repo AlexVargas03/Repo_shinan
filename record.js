@@ -10,8 +10,13 @@
 export const actaPreimage = (a) =>
   [a.kind, a.number, a.held_on, a.file_hash, a.certified_by].join("|");
 
-export const frameworkPreimage = (f) =>
-  [
+// El grupo de la comision va al final y solo aparece si el reglamento la fijo.
+// Reproduce concat_ws de Postgres, que omite los nulos: un reglamento sin
+// comision tiene que dar exactamente la misma cadena que antes de existir
+// estos campos, o se caerian los sellos ya publicados. El grupo es todo o nada
+// para que '1500|900' no pueda significar dos cosas distintas.
+export const frameworkPreimage = (f) => {
+  const base = [
     (f.blocked || []).join(","),
     f.min_fee == null ? "" : String(f.min_fee),
     f.max_months == null ? "" : String(f.max_months),
@@ -19,7 +24,41 @@ export const frameworkPreimage = (f) =>
     String(f.attribution === true),
     String(f.sublicense === true),
     f.valid_until || "",
-  ].join("|");
+  ];
+  if (f.fee_bps == null) return base.join("|");
+  return base
+    .concat([
+      String(f.fee_bps),
+      f.fee_min == null ? "" : String(f.fee_min),
+      f.fee_cap == null ? "" : String(f.fee_cap),
+    ])
+    .join("|");
+};
+
+// Reparto que ve el comprador. La comunidad recibe integro lo acordado y la
+// comision se suma encima: por eso 'community' es el importe tal cual y no una
+// fraccion de el. Espeja public.platform_fee, que es la fuente de verdad.
+export const split = (fee, f) => {
+  const amount = Number(fee);
+  if (!(amount > 0)) return null;
+  const set = f && f.fee_bps != null;
+  const bps = set ? f.fee_bps : 1500,
+    floor = set ? f.fee_min : 150,
+    cap = set ? f.fee_cap : 900;
+  const gross = Math.round(amount * bps) / 10000,
+    commission =
+      Math.round(Math.max(floor ?? 0, Math.min(cap ?? gross, gross)) * 100) /
+      100;
+  return {
+    bps,
+    community: amount,
+    commission,
+    buyerTotal: amount + commission,
+    floored: floor != null && gross < floor,
+    capped: cap != null && gross > cap,
+    fromReglamento: !!set,
+  };
+};
 
 // De la revocacion solo se publica el instante: el motivo entra en la
 // preimagen como hash, y ese hash viene del servidor sin que el navegador
