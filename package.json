@@ -6,7 +6,8 @@
     "build": "vite build && node offline.mjs",
     "dev": "vite",
     "test": "node --test pricing.test.js publication.test.js passport.test.js anchor.test.js",
-    "test:sql": "node anchor.pgtest.mjs"
+    "test:sql": "node anchor.pgtest.mjs",
+    "sql:bundle": "node sqlbundle.mjs"
   },
   "repository": {
     "type": "git",
