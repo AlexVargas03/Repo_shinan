@@ -48,13 +48,19 @@ El importe queda comprometido en cadena sin hacerse publico. Las muestras
    | `ANCHOR_PRIVATE_KEY` | Clave privada de esa cuenta, con prefijo `0x` |
    | `ANCHOR_RPC_URL` | Endpoint RPC de la red |
    | `ANCHOR_CHAIN_ID` | `84532` para Base Sepolia, `8453` para Base |
+   | `ANCHOR_INVOKE_SECRET` | Cadena al azar que elegis vos. Es la que autoriza a invocar la funcion |
 
    `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya los inyecta Supabase.
 
    La clave privada no va al repositorio, ni a `.env`, ni a un mensaje de
    chat. Si alguna vez se expuso, rotarla antes de seguir.
 
-5. **Desplegar.** `supabase functions deploy anchor`
+5. **Desplegar.** Con --no-verify-jwt, porque el bearer no es un JWT y la
+   funcion hace su propia comprobacion contra ANCHOR_INVOKE_SECRET:
+
+   ```
+   npx supabase functions deploy anchor --remote=<ref> --no-verify-jwt --yes
+   ```
 
 6. **Probar a mano antes de programar nada.** Emitir una licencia de prueba e
    invocar la funcion con la service role key. Debe responder

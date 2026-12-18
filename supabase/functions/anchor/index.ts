@@ -15,10 +15,15 @@ const CHAINS: Record<number, typeof base> = { 8453: base, 84532: baseSepolia }
 const MAX_LEAVES = 4096
 
 Deno.serve(async req => {
- // Solo el service role: pg_cron manda ese bearer, nadie mas lo tiene.
- const auth = req.headers.get('authorization')
- if (auth !== `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`)
-  return new Response('{}', { status: 401 })
+ // Autorizacion propia, no la de la puerta de enlace: se despliega con
+ // --no-verify-jwt porque el bearer no es un JWT. ANCHOR_INVOKE_SECRET es un
+ // valor que elegimos nosotros, asi no depende del formato de claves que use
+ // el proyecto. Comparacion de largo constante para no filtrar el secreto.
+ const esperado = Deno.env.get('ANCHOR_INVOKE_SECRET') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+ const recibido = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '')
+ const iguales = esperado.length > 0 && recibido.length === esperado.length &&
+  recibido.split('').reduce((d, c, i) => d | (c.charCodeAt(0) ^ esperado.charCodeAt(i)), 0) === 0
+ if (!iguales) return new Response('{}', { status: 401 })
 
  const db = createClient(
   Deno.env.get('SUPABASE_URL')!,
