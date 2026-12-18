@@ -30,6 +30,18 @@ Deno.serve(async req => {
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   { auth: { persistSession: false } })
 
+ // Rescate: si una corrida anterior ato hojas a un ancla que nunca llego a
+ // la cadena, hay que soltarlas o quedan sin anclar para siempre. El margen
+ // de 15 minutos evita pisar una transaccion todavia en vuelo.
+ const limite = new Date(Date.now() - 15 * 60 * 1000).toISOString()
+ const { data: muertas } = await db
+  .from('anchors').select('id').is('tx_hash', null).lt('created_at', limite)
+ if (muertas?.length) {
+  const ids = muertas.map(a => a.id)
+  await db.from('consent_leaves').update({ anchor_id: null, proof: null }).in('anchor_id', ids)
+  await db.from('anchors').delete().in('id', ids)
+ }
+
  const { data: rows, error } = await db
   .from('consent_leaves').select('id,leaf')
   .is('anchor_id', null).order('id').limit(MAX_LEAVES)
@@ -71,9 +83,11 @@ Deno.serve(async req => {
   await db.from('anchors').update({ tx_hash: tx, mined_at: new Date().toISOString() }).eq('id', anchor.id)
   return new Response(JSON.stringify({ anchored: rows.length, root: bytesToHex(tree.root), tx }), { status: 200 })
  } catch (e) {
-  // El ancla queda sin tx_hash: verify_simulation la trata como pendiente y
-  // nunca la muestra como verificada.
-  return new Response(JSON.stringify({ anchored: rows.length, tx: null, error: String(e) }), { status: 502 })
+  // Se deshace la asignacion para que la proxima corrida reintente estas
+  // mismas hojas. El ancla sin tx_hash se borra: nunca existio en cadena.
+  await db.from('consent_leaves').update({ anchor_id: null, proof: null }).eq('anchor_id', anchor.id)
+  await db.from('anchors').delete().eq('id', anchor.id)
+  return new Response(JSON.stringify({ anchored: 0, tx: null, error: String(e) }), { status: 502 })
  }
 })
 

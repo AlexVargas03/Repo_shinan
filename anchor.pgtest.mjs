@@ -70,7 +70,7 @@ console.log("raiz publicada    :", tree.root.toString("hex").slice(0, 32) + "…
 // service_role es quien se conecta desde la Edge Function: sin estos
 // permisos la funcion falla con permission denied y no con un error claro.
 for (const t of ["consent_leaves", "anchors"])
-  for (const priv of ["select", "insert", "update"]) {
+  for (const priv of ["select", "insert", "update", "delete"]) {
     const [r] = await q(
       "select has_table_privilege('service_role','public.'||$1,$2) as ok", [t, priv]);
     if (!r.ok) { console.log(`FALLA: service_role no puede ${priv} en ${t}`); process.exit(1); }
