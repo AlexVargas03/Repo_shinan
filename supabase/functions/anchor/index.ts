@@ -6,9 +6,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.120.1'
 import { createWalletClient, http, toHex } from 'npm:viem@2.21.55'
 import { privateKeyToAccount } from 'npm:viem@2.21.55/accounts'
 import { base, baseSepolia } from 'npm:viem@2.21.55/chains'
-// Mismo modulo que usan las pruebas y el navegador: una sola fuente de
-// verdad para el hash. El CLI de Supabase lo empaqueta siguiendo el import.
-import { buildTree, proofFor } from '../../../anchor.js'
+// Copia exacta de anchor.js de la raiz: el CLI de Supabase solo empaqueta
+// lo que cuelga de supabase/functions, no archivos de mas arriba.
+// anchor.test.js falla si las dos copias se separan.
+import { buildTree, proofFor } from './merkle.js'
 
 const CHAINS: Record<number, typeof base> = { 8453: base, 84532: baseSepolia }
 const MAX_LEAVES = 4096

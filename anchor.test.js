@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   leafHash,
   nodeHash,
@@ -151,4 +152,12 @@ test("La preimagen publica mantiene su formato", () => {
   // lo que pasa del milisegundo. Ambos deben dar el mismo entero.
   assert.equal(Date.parse(fila.start), Math.floor(Date.parse(fila.start)));
   assert.equal(armar({ ...fila, design: null }).startsWith("|250|"), true);
+});
+
+// El CLI de Supabase no empaqueta archivos fuera de supabase/functions, asi
+// que la funcion lleva su propia copia. Esta prueba impide que se separen.
+test("La copia que despliega la Edge Function es identica a anchor.js", () => {
+  const raiz = readFileSync("anchor.js", "utf8");
+  const copia = readFileSync("supabase/functions/anchor/merkle.js", "utf8");
+  assert.equal(copia, raiz, "correr: cp anchor.js supabase/functions/anchor/merkle.js");
 });
