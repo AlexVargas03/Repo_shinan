@@ -153,7 +153,7 @@ export function PaginaNiveles() {
 // Los documentos se quedan en memoria a proposito: subir de verdad exige
 // Storage y una politica de acceso, y una demo que finge guardar un poder de
 // representacion es peor que una que dice que no lo guarda.
-export function PaginaMarca() {
+export function AltaDeMarca() {
   const [marca, setMarca] = useState({ country: "PE" });
   const [reps, setReps] = useState([]);
   const [docs, setDocs] = useState([]);
@@ -167,7 +167,6 @@ export function PaginaMarca() {
     ]);
 
   return (
-    <Pagina>
       <div className="marca">
         <header className="cabecera">
           <div>
@@ -212,6 +211,12 @@ export function PaginaMarca() {
           <Publico m={marca} estado={estado} />
         </div>
       </div>
+  );
+}
+export function PaginaMarca() {
+  return (
+    <Pagina>
+      <AltaDeMarca />
     </Pagina>
   );
 }
@@ -538,5 +543,45 @@ export function PaginaComprador() {
       )}
       {pestana === "licencias" && <PanelMarca empresa="Atelier Mapacho SAC" />}
     </Pagina>
+  );
+}
+
+
+// =========================================================================
+// Piezas que main.jsx monta DENTRO del panel que abre cada login. El rol ya
+// lo decide la sesion (user_metadata.mode -> homeFor()); aqui no hay selector
+// de rol ni datos de identidad inventados: solo las pestañas y su contenido.
+// =========================================================================
+
+// Pestañas con estado propio. Cada entrada: { id, titulo, cuenta?, render }.
+export function PestanasRol({ lista, inicial }) {
+  const [activa, setActiva] = useState(inicial || lista[0].id);
+  const p = lista.find((x) => x.id === activa) || lista[0];
+  return (
+    <>
+      <Pestanas lista={lista} activa={p.id} ir={setActiva} />
+      {p.render()}
+    </>
+  );
+}
+
+// La negociacion. La base de pruebas no tiene rondas todavia (quote_rounds
+// esta vacia), asi que se muestra el caso de demo.js y se dice en pantalla.
+export function NegociacionDemo({ lado = "colectivo" }) {
+  return (
+    <>
+      <p className="rolNota muestra">
+        Negociación de muestra: la base de pruebas aún no tiene rondas de
+        cotización. Las cifras y los plazos son de ejemplo.
+      </p>
+      <Cotizacion
+        solicitud={SOLICITUD}
+        rondas={RONDAS}
+        mensajes={MENSAJES}
+        marco={MARCO}
+        lado={lado}
+        ahora={AHORA}
+      />
+    </>
   );
 }

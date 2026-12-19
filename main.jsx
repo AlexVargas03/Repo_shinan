@@ -30,6 +30,12 @@ import "@fontsource/dm-serif-display/latin-400.css";
 import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "./style.css";
 import { local, catalog, sync } from "./store";
+// Los modulos nuevos se montan como pestañas DENTRO del panel que abre cada
+// login. El rol lo decide la sesion (homeFor), no la URL.
+import { PestanasRol, NegociacionDemo, AltaDeMarca } from "./Paginas";
+import { Catalogo } from "./CatalogoView";
+import { PanelColectivo } from "./PanelColectivoView";
+import { PanelMarca } from "./PanelMarcaView";
 const Editor = React.lazy(() => import("./Editor"));
 const Passport = React.lazy(() => import("./PassportView"));
 // ObraView exporta por defecto, no con nombre. La version anterior pedia
@@ -777,30 +783,67 @@ function App() {
             </>
           )}
           {page === "licenses" && (
-            <>
-              <small>ESPACIO DE COMPRA</small>
-              <button className="pill" onClick={retry}>
-                Actualizar
-              </button>
-              <h2>Mis solicitudes</h2>
-              <p>
-                Consulta tus cotizaciones y sigue la decisión de cada comunidad.
-              </p>
-              {user ? (
-                <History
-                  key={user.id + JSON.stringify(work.orders)}
-                  user={user}
-                  all={all}
-                />
-              ) : (
-                <Account done={() => {}} />
-              )}
-              <p>
-                <button className="pill dark" onClick={() => explore()}>
-                  Explorar diseños
-                </button>
-              </p>
-            </>
+            <PestanasRol
+              lista={[
+                {
+                  id: "solicitudes",
+                  titulo: "Mis solicitudes",
+                  render: () => (
+                    <>
+                      <small>ESPACIO DE COMPRA</small>
+                      <button className="pill" onClick={retry}>
+                        Actualizar
+                      </button>
+                      <h2>Mis solicitudes</h2>
+                      <p>
+                        Consulta tus cotizaciones y sigue la decisión de cada
+                        comunidad.
+                      </p>
+                      {user ? (
+                        <History
+                          key={user.id + JSON.stringify(work.orders)}
+                          user={user}
+                          all={all}
+                        />
+                      ) : (
+                        <Account done={() => {}} />
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  id: "explorar",
+                  titulo: "Explorar diseños",
+                  render: () => (
+                    <Catalogo
+                      onAbrir={(id) => {
+                        location.href = "/?obra=" + encodeURIComponent(id);
+                      }}
+                    />
+                  ),
+                },
+                {
+                  id: "negociacion",
+                  titulo: "Negociación",
+                  cuenta: 1,
+                  render: () => <NegociacionDemo lado="comprador" />,
+                },
+                {
+                  id: "licencias",
+                  titulo: "Mis licencias",
+                  render: () => (
+                    <PanelMarca
+                      empresa={user?.user_metadata?.display_name || undefined}
+                    />
+                  ),
+                },
+                {
+                  id: "empresa",
+                  titulo: "Mi empresa",
+                  render: () => <AltaDeMarca />,
+                },
+              ]}
+            />
           )}
           {news && user && (
             <p role="status" className="signal green">
@@ -808,17 +851,56 @@ function App() {
             </p>
           )}
           {page === "studio" && (
-            <Studio
-              {...{ user, work, items, open, select, retry, notice, online }}
+            <PestanasRol
+              lista={[
+                {
+                  id: "taller",
+                  titulo: "Mis diseños y registro",
+                  render: () => (
+                    <Studio
+                      {...{ user, work, items, open, select, retry, notice, online }}
+                    />
+                  ),
+                },
+                {
+                  id: "ventas",
+                  titulo: "Ventas y negociaciones",
+                  cuenta: 1,
+                  render: () => <NegociacionDemo lado="colectivo" />,
+                },
+              ]}
             />
           )}
           {page === "panel" && (
-            <Panel
-              designs={designs}
-              work={work}
-              retry={retry}
-              user={user}
-              open={open}
+            <PestanasRol
+              lista={[
+                {
+                  id: "comunidad",
+                  titulo: "Mi comunidad",
+                  render: () => (
+                    <Panel
+                      designs={designs}
+                      work={work}
+                      retry={retry}
+                      user={user}
+                      open={open}
+                    />
+                  ),
+                },
+                {
+                  id: "dinero",
+                  titulo: "Autorizaciones y dinero",
+                  render: () => (
+                    <PanelColectivo colectivo={work.groups?.[0] || ""} />
+                  ),
+                },
+                {
+                  id: "negociacion",
+                  titulo: "Negociaciones",
+                  cuenta: 1,
+                  render: () => <NegociacionDemo lado="colectivo" />,
+                },
+              ]}
             />
           )}
           {page === "authorize" && (

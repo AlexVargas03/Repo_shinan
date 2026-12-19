@@ -310,3 +310,11 @@
   .integrante { grid-template-columns: 1fr; }
   .rolSalto { width: 100%; overflow-x: auto; }
 }
+.rolNota.muestra {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid #d9a441;
+  background: #fdf7ea;
+  color: #7a5410;
+  font-size: 13.5px;
+}
