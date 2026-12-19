@@ -1,0 +1,228 @@
+/* Ruta del registro. Reusa la paleta de style.css: verde de sello #215838,
+   oxido --rust para "donde estas", y gris de borde para lo que no ocurrio.
+   El color no carga solo el significado: cada estado lleva ademas un icono
+   distinto (check, numero, candado, aspa) para quien no distingue los tonos. */
+
+.ruta {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin: 18px 0;
+  background: #fffdf8;
+}
+.ruta.alto {
+  border-color: #e7bdb4;
+  background: #fffaf9;
+}
+.ruta > small {
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8d8779;
+}
+
+/* Riel: la posicion de un vistazo, antes de leer nada. */
+.ruta .riel {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 12px 0 14px;
+  padding: 0;
+}
+.ruta .riel > li {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+.ruta .riel > li:first-child {
+  flex: 0 0 auto;
+}
+.ruta .riel > li::before {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: #e6e2d8;
+}
+.ruta .riel > li:first-child::before {
+  display: none;
+}
+.ruta .riel > li.hecho::before,
+.ruta .riel > li.actual::before {
+  background: #215838;
+}
+.ruta .riel > li.rechazado::before {
+  background: #872a20;
+}
+.ruta .riel .punto {
+  width: 18px;
+  height: 18px;
+}
+
+.punto {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid #e6e2d8;
+  background: #fff;
+  color: #8d8779;
+}
+.punto.hecho {
+  background: #215838;
+  border-color: #215838;
+  color: #fff;
+}
+.punto.actual {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(174, 66, 34, 0.15);
+}
+.punto.rechazado {
+  background: #872a20;
+  border-color: #872a20;
+  color: #fff;
+}
+.punto.bloqueado {
+  background: #f3f1ea;
+  color: #a9a396;
+}
+
+.ruta .resumen,
+.ruta.compacta p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5d584d;
+}
+.ruta .resumen b,
+.ruta.compacta p b {
+  color: var(--ink);
+}
+.ruta .motivo {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fce4df;
+  color: #872a20;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Forma compacta: riel y una sola linea, para las tarjetas del listado. */
+.ruta.compacta {
+  padding: 14px 16px;
+  margin: 12px 0 0;
+}
+.ruta.compacta .riel {
+  margin: 0 0 10px;
+}
+
+/* Lista vertical con su propia linea de continuidad. */
+.ruta .pasos {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.ruta .pasos > li {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.ruta .pasos > li:last-child {
+  padding-bottom: 0;
+}
+.ruta .pasos > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 24px;
+  bottom: 2px;
+  width: 2px;
+  background: #e6e2d8;
+}
+.ruta .pasos > li.hecho:not(:last-child)::before {
+  background: #215838;
+}
+.ruta .pasos > li.bloqueado {
+  opacity: 0.55;
+}
+.ruta .pasos h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ruta .pasos > li.actual h4 {
+  color: var(--rust);
+}
+.ruta .pasos > li.rechazado h4 {
+  color: #872a20;
+}
+.ruta .pasos h4 em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f1e4;
+  color: #215838;
+}
+.ruta .pasos small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #8d8779;
+}
+.ruta .pasos p {
+  margin: 7px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #5d584d;
+}
+.ruta .pasos p.aviso {
+  color: #68450e;
+}
+.ruta .pie {
+  margin: 14px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #8d8779;
+}
+
+@media (max-width: 560px) {
+  .ruta {
+    padding: 15px;
+  }
+  .ruta .pasos h4 {
+    font-size: 14.5px;
+  }
+}
+
+/* La tarjeta de "Mis diseños" pasa a envolver la fila y su ruta. El separador
+   se mueve al contenedor para que no corte entre el titulo y su propia ruta. */
+.obra {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+.obra .entry {
+  border-bottom: 0;
+  padding-bottom: 0;
+}

@@ -2,6 +2,7 @@ import { Community } from "./Community";
 import { passportPath } from "./passport";
 import { RulesEditor } from "./Restrictions";
 import { canSend, payload, uploadError } from "./publication";
+import { Ruta } from "./RutaView";
 import React, { useState } from "react";
 import { client } from "./Buyer";
 import { save } from "./store";
@@ -55,7 +56,8 @@ export function Studio({
         </button>
       </div>
       {items.map((d) => (
-        <div className="entry" key={d.id}>
+        <div className="obra" key={d.id}>
+        <div className="entry">
           {d.cultural !== "red" && d.photo && <img src={d.photo} alt="" />}
           <div>
             {d.title || "Sin título"}
@@ -91,6 +93,15 @@ export function Studio({
               )}
             </>
           )}
+        </div>
+        {/* La etiqueta suelta de arriba decia el estado pero no a quien le
+            toca actuar ni que falta. La ruta compacta responde las dos. */}
+        <Ruta
+          compacta
+          status={work.mine?.[d.id]}
+          cultural={d.cultural}
+          consent={d.consent}
+        />
         </div>
       ))}
       <p>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Mic, ImagePlus, Square } from "lucide-react";
 import { save } from "./store";
+import { Ruta } from "./RutaView";
 const encode = (b) =>
   new Promise((ok, bad) => {
     let r = new FileReader();
@@ -114,6 +115,14 @@ export default function Editor({ initial, done, teams = [] }) {
         Guarda un borrador privado en este equipo. Evita incluir motivos
         sagrados o restringidos.
       </p>
+      {/* Registrar es el primero de seis pasos y los otros cinco no dependen
+          de quien llena este formulario. Mostrarlos aqui evita la impresion
+          de que enviar la obra ya la publica o ya la ancla. */}
+      <Ruta
+        cultural={d.cultural}
+        consent={d.consent}
+        titulo="Qué le pasará a esta obra"
+      />
       <label>
         Semáforo cultural
         <select
