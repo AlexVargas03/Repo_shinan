@@ -7,6 +7,8 @@ import React, { useState } from "react";
 import { client } from "./Buyer";
 import { save } from "./store";
 import { estimate } from "./pricing";
+import { dossierBlobUrl } from "./dossier";
+import { ESTADO, estadoDe, fechaLarga } from "./revision";
 const labels = {
   approved: "Aprobado",
   rejected: "Rechazado",
@@ -26,6 +28,15 @@ export function Studio({
     select(d);
     open("edit");
   }
+  // La fila de la base (family_work.pieces) trae la nota del consejo; el
+  // borrador local trae la foto y el relato. Juntos arman la ficha PDF.
+  const pieza = (d) => work.pieces?.find((p) => p.id === d.id);
+  const observada = (d) => {
+    const p = pieza(d);
+    return p && p.status === "pending" && p.review_state === "observed"
+      ? p.review_note || "sin nota"
+      : "";
+  };
   return (
     <>
       <small>TALLER · {online ? "EN LÍNEA" : "SIN SEÑAL"}</small>
@@ -65,7 +76,9 @@ export function Studio({
             <small>
               {work.mine?.[d.id] === "approved"
                 ? "Publicado"
-                : labels[work.mine?.[d.id]] ||
+                : observada(d)
+                  ? "En observación · " + observada(d)
+                  : labels[work.mine?.[d.id]] ||
                   (d.cultural === "red"
                     ? "Rojo · Privado"
                     : d.cultural === "yellow"
@@ -77,6 +90,24 @@ export function Studio({
           </div>
           {work.mine?.[d.id] === "approved" && (
             <a href={passportPath(d.id)}>Pasaporte QR</a>
+          )}
+          {d.photo && (work.mine?.[d.id] || d.state === "En revisión") && (
+            <button
+              onClick={() =>
+                window.open(
+                  dossierBlobUrl(
+                    // Lo enviado manda sobre el borrador: sin permiso de voz
+                    // la base no guardo el audio, y la ficha dice lo mismo.
+                    { ...d, ...pieza(d), voice: d.voice_permission ? d.voice : null },
+                    { autora: user?.user_metadata?.display_name },
+                  ),
+                  "_blank",
+                  "noopener",
+                )
+              }
+            >
+              Ficha PDF
+            </button>
           )}
           {!work.mine?.[d.id] && d.state !== "En revisión" && (
             <>
@@ -250,7 +281,7 @@ export function Authorize({ item, user, online, done, open, work }) {
 const Statement = React.lazy(() =>
   import("./License").then((m) => ({ default: m.Statement })),
 );
-export function Panel({ designs = [], work, retry, user, open }) {
+export function Panel({ designs = [], work, retry, user, open, revisar }) {
   const published = designs.filter(
     (d) => work.groups?.includes(d.collective) && d.status === "approved",
   );
@@ -259,10 +290,15 @@ export function Panel({ designs = [], work, retry, user, open }) {
   const blocked = (r) => lists[r.collective]?.includes(r.sector);
   const [busy, set] = useState(false),
     [message, msg] = useState("");
-  async function decide(row, kind, accept) {
-    const pricing = kind === "request" && accept;
+  const propuestas = work.designs || [];
+  const usos = work.requests || [];
+  const grupo = work.groups?.join(" · ");
+  // Las propuestas de diseno ya no se deciden desde la tarjeta: se abren a
+  // pantalla completa con su ficha en PDF (revisar). Aqui solo se deciden los
+  // usos comerciales, que siguen necesitando el importe acordado.
+  async function decide(row, accept) {
     const fee = Number(fees[row.id] ?? estimate(row));
-    if (pricing && (!Number.isInteger(fee) || fee < 1 || fee > 10000000))
+    if (accept && (!Number.isInteger(fee) || fee < 1 || fee > 10000000))
       return msg("Indica el importe acordado en soles enteros.");
     if (
       !confirm(
@@ -271,17 +307,17 @@ export function Panel({ designs = [], work, retry, user, open }) {
           row.title +
           "»" +
           (row.company ? " para " + row.company : "") +
-          (pricing ? " por S/ " + fee : "") +
+          (accept ? " por S/ " + fee : "") +
           "?",
       )
     )
       return;
     set(true);
-    const { error } = pricing
+    const { error } = accept
       ? await client.rpc("approve_quote", { target_id: row.id, fee })
       : await client.rpc("decide", {
           target_id: row.id,
-          kind,
+          kind: "request",
           accept,
         });
     msg(
@@ -294,128 +330,124 @@ export function Panel({ designs = [], work, retry, user, open }) {
     await retry();
     set(false);
   }
+  const verPdf = (d) =>
+    window.open(dossierBlobUrl(d, { autora: d.autora }), "_blank", "noopener");
   return (
-    <>
-      <h2>Autorización colectiva</h2>
-      {user && (
-        <button className="pill" onClick={() => open("account")}>
-          Mi cuenta
-        </button>
-      )}
-      {user?.user_metadata?.mode === "representative" && (
-        <Community user={user} work={work} retry={retry} rep />
-      )}
-      <p>
-        {work.groups?.join(" · ") ||
-          "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
-      </p>
-      {work.groups?.length > 0 && (
-        <section>
-          <h3>Obras publicadas ({published.length})</h3>
+    <div className="consejo">
+      <header className="consejoCabecera">
+        <div>
+          <small>CONSEJO DE LA COMUNIDAD</small>
+          <h2>{grupo || "Autorización colectiva"}</h2>
           <p>
-            Las obras del catálogo ya no requieren autorización. Abre una ficha
-            para ver su pasaporte.
+            {grupo
+              ? "Aquí el consejo revisa las propuestas de sus diseñadoras y los usos comerciales que piden las empresas. Cada decisión queda registrada."
+              : "Acceso reservado a representantes designados por la comunidad. Inicia sesión con una cuenta delegada."}
           </p>
-          {published.map((d) => (
-            <div className="member" key={d.id}>
-              <a
-                className="back"
-                href={passportPath(d.id)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {d.title} ↗
-              </a>
-              <small>{d.collective}</small>
-            </div>
-          ))}
-          {!published.length && (
-            <p>
-              No hay obras en el catálogo de este dispositivo. Pulsa Actualizar
-              para comprobarlo.
-            </p>
+        </div>
+        <fieldset className="consejoAcciones" disabled={busy}>
+          <button className="pill" onClick={retry}>
+            Actualizar
+          </button>
+          {user && (
+            <button className="pill" onClick={() => open("account")}>
+              Mi cuenta
+            </button>
           )}
-        </section>
-      )}
-      <p role="status">{message}</p>
-      {work.groups?.length > 0 && (
-        <React.Suspense fallback={<p>Cargando…</p>}>
-          <Statement client={client} />
-        </React.Suspense>
-      )}
-      <RulesEditor client={client} group={null} />
-      {work.groups?.map((group) => (
-        <RulesEditor
-          key={group}
-          client={client}
-          group={group}
-          onSaved={retry}
-          onRules={setLists}
-        />
-      ))}
-      {work.groups &&
-        [
-          ["design", "Obras para el catálogo", work.designs],
-          ["request", "Usos comerciales", work.requests],
-        ].map(([kind, title, rows]) => (
-          <div key={kind}>
-            <h3>{title}</h3>
-            {!rows?.length && <p>Sin pendientes</p>}
-            {rows?.map((r) => (
+        </fieldset>
+      </header>
+      <p role="status" className="consejoAviso">
+        {message}
+      </p>
+      <div className="consejoGrid">
+        <div className="principal">
+          <section className="consejoBloque propuestas">
+            <h3>
+              Propuestas de las diseñadoras{" "}
+              <span className="consejoCuenta">{propuestas.length}</span>
+            </h3>
+            <p>
+              Cada propuesta llega con su ficha en PDF. Ábrela, revísala y
+              decide: autorizar, dejar en observación o rechazar.
+            </p>
+            {!propuestas.length && (
+              <p className="vacio">
+                {work.groups
+                  ? "No hay propuestas pendientes. Cuando una integrante envíe un diseño, aparecerá aquí."
+                  : "Inicia sesión con la cuenta del consejo para ver las propuestas."}
+              </p>
+            )}
+            <div className="tarjetas">
+              {propuestas.map((d) => (
+                <article className="propuesta" key={d.id}>
+                  {d.photo && <img src={d.photo} alt="" />}
+                  <div className="propuestaCuerpo">
+                    <span className={"estado " + estadoDe(d)}>
+                      {ESTADO[estadoDe(d)]}
+                    </span>
+                    <h4>{d.title}</h4>
+                    <p>
+                      {d.autora || "Integrante de la comunidad"} · {d.technique}{" "}
+                      · {d.region}
+                    </p>
+                    <small>Enviada el {fechaLarga(d.created_at)}</small>
+                    {estadoDe(d) === "observed" && d.review_note && (
+                      <p className="nota">Nota: {d.review_note}</p>
+                    )}
+                    <div className="propuestaBotones">
+                      <button className="pill dark" onClick={() => revisar(d)}>
+                        Revisar propuesta →
+                      </button>
+                      <button className="pill" onClick={() => verPdf(d)}>
+                        Ver PDF
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section className="consejoBloque usos">
+            <h3>
+              Usos comerciales <span className="consejoCuenta">{usos.length}</span>
+            </h3>
+            <p>
+              Solicitudes de empresas sobre obras ya publicadas. El consejo
+              fija el importe y la autora da la segunda firma.
+            </p>
+            {!usos.length && <p className="vacio">Sin solicitudes pendientes.</p>}
+            {usos.map((r) => (
               <div className="quote" key={r.id}>
-                <small>
-                  {r.collective} ·{" "}
-                  {kind === "design"
-                    ? "Verde declarado · verificar permiso"
-                    : "Solicitud de uso"}
-                </small>
+                <small>{r.collective} · Solicitud de uso</small>
                 <h3>{r.title}</h3>
-                {kind === "design" ? (
-                  <>
-                    <img className="wide" src={r.photo} alt={r.title} />
-                    <p>
-                      {r.technique} · {r.region}
-                    </p>
-                    <p>{r.story}</p>
-                    {r.voice && <audio controls src={r.voice} />}
-                  </>
-                ) : (
-                  <>
-                    <p>
-                      {r.company} · {r.profile} · {r.sector}
-                    </p>
-                    <p>
-                      {r.units} prendas · {r.months} meses · {r.territory}
-                    </p>
-                    <p>{r.purpose}</p>
-                    <label>
-                      Importe acordado (S/)
-                      <input
-                        type="number"
-                        min="1"
-                        max="10000000"
-                        disabled={!!r.agreed_fee}
-                        value={r.agreed_fee ?? fees[r.id] ?? estimate(r) ?? ""}
-                        onChange={(e) =>
-                          change({ ...fees, [r.id]: e.target.value })
-                        }
-                      />
-                    </label>
-                    <p>
-                      {estimate(r)
-                        ? "Estimado S/ " + estimate(r)
-                        : "Por cotizar"}{" "}
-                      · Sin licencia emitida
-                    </p>
-                  </>
-                )}
+                <p>
+                  {r.company} · {r.profile} · {r.sector}
+                </p>
+                <p>
+                  {r.units} prendas · {r.months} meses · {r.territory}
+                </p>
+                <p>{r.purpose}</p>
+                <label>
+                  Importe acordado (S/)
+                  <input
+                    type="number"
+                    min="1"
+                    max="10000000"
+                    disabled={!!r.agreed_fee}
+                    value={r.agreed_fee ?? fees[r.id] ?? estimate(r) ?? ""}
+                    onChange={(e) => change({ ...fees, [r.id]: e.target.value })}
+                  />
+                </label>
+                <p>
+                  {estimate(r) ? "Estimado S/ " + estimate(r) : "Por cotizar"} ·
+                  Sin licencia emitida
+                </p>
                 {r.agreed_fee && (
                   <p className="signal green">
                     Aprobado por el representante. Falta la decisión de la
                     autora.
                   </p>
                 )}
-                {kind === "request" && blocked(r) && (
+                {blocked(r) && (
                   <p className="signal red">
                     Sector vetado. Esta solicitud no puede aprobarse.
                   </p>
@@ -424,29 +456,83 @@ export function Panel({ designs = [], work, retry, user, open }) {
                   <button
                     className="pill dark"
                     disabled={
-                      kind === "request" &&
-                      (!!r.agreed_fee ||
-                        !Array.isArray(lists[r.collective]) ||
-                        blocked(r))
+                      !!r.agreed_fee ||
+                      !Array.isArray(lists[r.collective]) ||
+                      blocked(r)
                     }
-                    onClick={() => decide(r, kind, true)}
+                    onClick={() => decide(r, true)}
                   >
                     Aprobar
                   </button>
-                  <button
-                    className="pill"
-                    onClick={() => decide(r, kind, false)}
-                  >
+                  <button className="pill" onClick={() => decide(r, false)}>
                     Rechazar
                   </button>
                 </fieldset>
               </div>
             ))}
-          </div>
-        ))}
-      <button className="pill" onClick={retry}>
-        Actualizar
-      </button>
-    </>
+          </section>
+        </div>
+        <div className="lateral">
+          {user?.user_metadata?.mode === "representative" && (
+            <section className="consejoBloque comunidad">
+              <Community user={user} work={work} retry={retry} rep />
+            </section>
+          )}
+          <section className="consejoBloque reglas">
+            <h3>Reglas y sectores</h3>
+            <p>
+              Qué sectores admite cada comunidad y el estado de cuenta del
+              colectivo.
+            </p>
+            <RulesEditor client={client} group={null} />
+            {work.groups?.map((group) => (
+              <RulesEditor
+                key={group}
+                client={client}
+                group={group}
+                onSaved={retry}
+                onRules={setLists}
+              />
+            ))}
+            {work.groups?.length > 0 && (
+              <React.Suspense fallback={<p>Cargando…</p>}>
+                <Statement client={client} />
+              </React.Suspense>
+            )}
+          </section>
+          {work.groups?.length > 0 && (
+            <section className="consejoBloque publicadas">
+              <h3>
+                Obras publicadas{" "}
+                <span className="consejoCuenta">{published.length}</span>
+              </h3>
+              <p>
+                Las obras del catálogo ya no requieren autorización. Abre una
+                ficha para ver su pasaporte.
+              </p>
+              {published.map((d) => (
+                <div className="member" key={d.id}>
+                  <a
+                    className="back"
+                    href={passportPath(d.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {d.title} ↗
+                  </a>
+                  <small>{d.collective}</small>
+                </div>
+              ))}
+              {!published.length && (
+                <p className="vacio">
+                  No hay obras en el catálogo de este dispositivo. Pulsa
+                  Actualizar para comprobarlo.
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

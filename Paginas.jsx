@@ -11,7 +11,8 @@
 // Se llama Paginas.jsx y no Rutas.jsx porque ya existe ruta.js/RutaView.jsx
 // (la ruta del registro) y en Windows dos nombres que solo se distinguen por
 // mayusculas se pisan al resolver el import.
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { catalog, sync } from "./store";
 import { ArrowLeft, ShieldCheck, Users, Palette, Store, Check, X } from "lucide-react";
 import { Catalogo } from "./CatalogoView";
 import { PanelColectivo } from "./PanelColectivoView";
@@ -59,10 +60,33 @@ export function Pagina({ children, ancho = "" }) {
 
 // El catalogo trae sus propias obras de ejemplo (EJEMPLOS, en catalogo.js).
 // Al pulsar una tarjeta se va a la ficha publica, que es la ruta real.
+// La vitrina publica muestra las obras REALES publicadas (la cache del
+// catalogo, refrescada desde la base). Antes caia a los EJEMPLOS de
+// catalogo.js, cuyos ids no existen: al abrir una tarjeta la ficha decia
+// "Esta obra no esta publicada".
 export function PaginaCatalogo() {
+  const [obras, setObras] = useState(null);
+  useEffect(() => {
+    let viva = true;
+    // Si IndexedDB no esta (ventana privada, cuota), se muestra vacio en vez
+    // de "Cargando..." para siempre.
+    catalog()
+      .catch(() => [])
+      .then((c) => viva && setObras(c));
+    sync()
+      .catch(() => {})
+      .then(catalog)
+      .catch(() => [])
+      .then((c) => viva && setObras(c));
+    return () => {
+      viva = false;
+    };
+  }, []);
+  if (!obras) return <p role="status">Cargando el catálogo…</p>;
   return (
     <Pagina ancho="anchoTotal">
       <Catalogo
+        obras={obras}
         onAbrir={(id) => {
           location.href = "/?obra=" + encodeURIComponent(id);
         }}

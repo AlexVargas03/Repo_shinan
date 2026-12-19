@@ -1,4 +1,4 @@
-// Junta las once migraciones en el orden obligatorio, para pegarlas de una
+// Junta las doce migraciones en el orden obligatorio, para pegarlas de una
 // sola vez en el SQL Editor de Supabase. El orden no es alfabetico ni
 // cronologico: cada archivo asume lo que dejaron los anteriores. niveles.sql
 // va antes que cotizacion.sql porque cotizacion.pgtest.mjs comprueba su
@@ -18,6 +18,7 @@ const partes = [
   "niveles.sql",
   "cotizacion.sql",
   "firmas.sql",
+  "revision.sql",
 ];
 const salida = "migracion-shinan.sql";
 writeFileSync(

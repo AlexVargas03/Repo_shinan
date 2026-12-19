@@ -79,6 +79,30 @@ imagen que elijas, asi que el formato de origen da igual.
 saltarse este paso en demos repetidas, REP puede activar la politica de
 publicacion directa del colectivo.
 
+## 3b · REP revisa la propuesta con la ficha PDF
+
+Desde el 19/12 el consejo ya no es un cuadro emergente: al entrar como REP la
+pagina entera es el panel, por secciones (propuestas de las disenadoras, usos
+comerciales, colectivo, reglas, obras publicadas).
+
+1. En **Propuestas de las disenadoras** pulsar **Revisar propuesta** (o abrir
+   `/?revision=<id del diseno>`). Se abre a pantalla completa con la ficha PDF
+   generada en el navegador (sin dependencias ni Storage) y los datos de la obra.
+2. Decidir: **Autorizar**, **Dejar en observacion** (pide una nota de hasta 600
+   caracteres) o **Rechazar**. Cada boton pide confirmacion.
+3. La decision la graba `review_design(target_id, verdict, note)`:
+   `approved` y `rejected` pasan por `decide()` como siempre; `observed` solo
+   escribe `designs.review_state / review_note / reviewed_at` y la obra sigue
+   en `pending`, asi que REP puede volver a decidir mas tarde.
+4. ART ve la nota del consejo en su estudio y en **Obras en tu cuenta**, y
+   puede abrir la misma ficha PDF.
+
+Para que las propuestas lleguen al consejo, `communities.direct` debe estar en
+`false`; con publicacion directa la obra se aprueba sola y no hay nada que
+revisar. En la base de pruebas quedaron sembradas tres propuestas de ART
+(`Kene de agua alta`, `Sendero de la boa`, `Ojos del bosque`, esta ultima en
+observacion) para mostrar el flujo sin tener que crear obras.
+
 ## 4 · EMP cotiza
 
 Entrar como EMP, rol **Empresa**, abrir la obra en el catalogo y **Cotizar

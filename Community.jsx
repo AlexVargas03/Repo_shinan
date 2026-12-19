@@ -316,8 +316,15 @@ export function Community({ work, user, retry, rep = false }) {
               {work.pieces.map((d) => (
                 <div key={d.id} className="member">
                   <b>{d.title}</b> ·{" "}
-                  {d.status === "approved" ? "Publicado" : label[d.status]}
+                  {d.status === "approved"
+                    ? "Publicado"
+                    : d.status === "pending" && d.review_state === "observed"
+                      ? "En observación"
+                      : label[d.status]}
                   <p>{d.collective}</p>
+                  {d.review_note && d.status !== "approved" && (
+                    <p className="signal">Nota del consejo: {d.review_note}</p>
+                  )}
                   {d.status === "approved" && (
                     <a href={passportPath(d.id)}>Ver pasaporte</a>
                   )}

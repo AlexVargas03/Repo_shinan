@@ -36,6 +36,9 @@ import { PestanasRol, NegociacionDemo, AltaDeMarca } from "./Paginas";
 import { Catalogo } from "./CatalogoView";
 import { PanelColectivo } from "./PanelColectivoView";
 import { PanelMarca } from "./PanelMarcaView";
+import { Revision } from "./RevisionView";
+import { aplicarDecision, MENSAJE_DECISION, ERROR_DECISION } from "./revision";
+import "./consejo.css";
 const Editor = React.lazy(() => import("./Editor"));
 const Passport = React.lazy(() => import("./PassportView"));
 // ObraView exporta por defecto, no con nombre. La version anterior pedia
@@ -181,6 +184,37 @@ function Modal({ children, close, panel }) {
     </dialog>
   );
 }
+// Los tres paneles de trabajo y la revision de una propuesta ya no son un
+// dialogo: son LA pagina. Un modal a pantalla completa seguia sintiendose
+// como un cuadro (fondo oscurecido detras, boton de cerrar, scroll propio);
+// esto es una pantalla normal con su barra y el scroll del navegador, y el
+// catalogo se queda fuera mientras se trabaja.
+function Workspace({ children, close, panel }) {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [panel]);
+  return (
+    <div className={"workspace " + (panel || "")}>
+      <div className={"workspaceBar " + (panel || "")}>
+        <div className="wrap">
+          <button type="button" className="volver" onClick={close}>
+            <ArrowLeft /> Volver al catálogo
+          </button>
+          <b>
+            {
+              {
+                studio: "Taller artesanal",
+                licenses: "Espacio empresarial",
+                panel: "Consejo de la comunidad",
+              }[panel]
+            }
+          </b>
+        </div>
+      </div>
+      <div className="wrap workspaceBody">{children}</div>
+    </div>
+  );
+}
 function App() {
   const [page, open] = useState(""),
     [slide, show] = useState(0),
@@ -201,6 +235,57 @@ function App() {
     [skip, defer] = useState([]);
   const work = workspace.uid === user?.id ? workspace : {};
   const items = mine.filter((d) => !d.owner || d.owner === user?.id);
+  // Las paginas de trabajo (taller, compras, consejo y la revision de una
+  // propuesta) se abren como pagina entera, no como dialogo.
+  const panelPage =
+    user && ["studio", "licenses", "panel", "revision"].includes(page)
+      ? page
+      : null;
+  const Shell = panelPage ? Workspace : Modal;
+  const [decisionMsg, setDecisionMsg] = useState("");
+  // ?revision=<id> abre una propuesta directamente (para verla aparte o
+  // compartir el enlace con la autora): se resuelve cuando llega my_work.
+  // Se lee UNA vez, al cargar: revisar() tambien escribe ?revision= en la
+  // URL, y si se releyera en cada cambio de my_work la propuesta volveria a
+  // abrirse sola encima de lo que el usuario este mirando.
+  // Ojo: dentro de App, `q` es el texto del buscador, no la URL.
+  const deepLink = useRef(new URLSearchParams(location.search).get("revision"));
+  useEffect(() => {
+    const rid = deepLink.current;
+    if (!rid || !work.uid) return;
+    const d = (work.designs || []).find((x) => x.id === rid);
+    if (!d) return;
+    deepLink.current = null;
+    select(d);
+    open("revision");
+  }, [work.uid, work.designs?.length]);
+  function revisar(d) {
+    setDecisionMsg("");
+    select(d);
+    open("revision");
+    history.replaceState(null, "", "/?revision=" + encodeURIComponent(d.id));
+  }
+  function volverAlConsejo() {
+    open("panel");
+    history.replaceState(null, "", "/");
+  }
+  // Devuelve true si la base registro la decision, o el texto del error.
+  async function decidir(verdict, nota) {
+    const { error } = await client.rpc("review_design", {
+      target_id: item.id,
+      verdict,
+      note: nota || "",
+    });
+    if (error)
+      return (
+        ERROR_DECISION[error.message] ||
+        "No se pudo registrar la decisión. Vuelve a intentarlo."
+      );
+    select(aplicarDecision(item, verdict, nota));
+    setDecisionMsg(MENSAJE_DECISION[verdict]);
+    retry();
+    return true;
+  }
   const pending = items.find(
     (d) =>
       d.state === "Pendiente" && !skip.includes(d.id) && !work.mine?.[d.id],
@@ -283,7 +368,12 @@ function App() {
     reset();
     filter(saved);
     open("");
-    document.getElementById("catalog").scrollIntoView();
+    history.replaceState(null, "", "/");
+    // Desde un panel a pantalla completa el catalogo aun no esta montado:
+    // se espera al siguiente cuadro para que haya a donde bajar.
+    requestAnimationFrame(() =>
+      document.getElementById("catalog")?.scrollIntoView(),
+    );
   }
   function favorite(id) {
     const a = fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id];
@@ -442,7 +532,7 @@ function App() {
           <WifiOff /> Sin conexión · Puedes guardar diseños en este dispositivo
         </aside>
       )}
-      {user && (
+      {user && !panelPage && (
         <div className="rolebar">
           <div className="wrap">
             <button onClick={() => open("account")}>
@@ -482,6 +572,8 @@ function App() {
           {news} <button onClick={() => notify("")}>Cerrar aviso</button>
         </aside>
       )}
+      {!panelPage && (
+        <>
       <main>
         <div
           className="hero"
@@ -621,13 +713,18 @@ function App() {
           p. 150).
         </details>
       </footer>
+        </>
+      )}
       {page && (
-        <Modal
+        <Shell
           panel={
-            user && ["studio", "licenses", "panel"].includes(page) ? page : null
+            panelPage ? (panelPage === "revision" ? "panel" : panelPage) : null
           }
           key={page}
-          close={() => open("")}
+          close={() => {
+            open("");
+            history.replaceState(null, "", "/");
+          }}
         >
           {page === "menu" && (
             <div className="stack">
@@ -816,6 +913,7 @@ function App() {
                   titulo: "Explorar diseños",
                   render: () => (
                     <Catalogo
+                      obras={designs}
                       onAbrir={(id) => {
                         location.href = "/?obra=" + encodeURIComponent(id);
                       }}
@@ -884,6 +982,7 @@ function App() {
                       retry={retry}
                       user={user}
                       open={open}
+                      revisar={revisar}
                     />
                   ),
                 },
@@ -901,6 +1000,22 @@ function App() {
                   render: () => <NegociacionDemo lado="colectivo" />,
                 },
               ]}
+            />
+          )}
+          {page === "revision" && !user && (
+            <p>
+              Tu sesión terminó. Vuelve a entrar para seguir con la revisión.{" "}
+              <button onClick={() => open("account")}>Iniciar sesión</button>
+            </p>
+          )}
+          {page === "revision" && user && item && (
+            <Revision
+              design={item}
+              autora={item.autora}
+              lado="consejo"
+              decidir={decidir}
+              mensaje={decisionMsg}
+              volver={volverAlConsejo}
             />
           )}
           {page === "authorize" && (
@@ -930,7 +1045,7 @@ function App() {
               />
             </React.Suspense>
           )}
-        </Modal>
+        </Shell>
       )}
     </>
   );

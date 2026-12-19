@@ -9,6 +9,17 @@ const headers = {
   apikey: SUPABASE_KEY,
   "Content-Type": "application/json",
 };
+// Columnas que lee la vitrina. Se piden por nombre y no con "*": desde
+// revision.sql el permiso sobre designs es por columnas (review_note y
+// reviewed_by, la nota interna del consejo, no son publicas) y PostgREST
+// rechaza "select=*" cuando hay columnas vedadas. Si una migracion agrega
+// una columna que el catalogo necesite, hay que sumarla aqui.
+export const COLUMNAS = [
+  "id", "title", "collective", "region", "technique", "price", "story",
+  "photo", "voice", "consent", "voice_permission", "status", "created_at",
+  "sensitivity", "authorship", "origin", "basin", "lineage",
+  "review_state", "reviewed_at",
+].join(",");
 export async function save(item) {
   await set(item.id, item);
 }
@@ -23,7 +34,7 @@ export async function sync() {
   if (!navigator.onLine || busy) return;
   busy = true;
   try {
-    const r = await fetch(endpoint + "?select=*&order=created_at.desc", {
+    const r = await fetch(endpoint + "?select=" + COLUMNAS + "&order=created_at.desc", {
       headers,
       signal: AbortSignal.timeout(20000),
     });

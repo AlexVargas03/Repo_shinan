@@ -1,0 +1,248 @@
+/* consejo.css · El espacio de trabajo como pagina y el consejo por secciones.
+
+   Los tres paneles (taller, espacio empresarial, consejo) dejaron de ser un
+   <dialog>: un modal a pantalla completa sigue sintiendose como un cuadro
+   (fondo oscurecido detras, boton de cerrar, scroll propio). Ahora son LA
+   pagina, con su barra y el scroll normal del navegador; el catalogo se
+   queda fuera mientras se trabaja. */
+.workspace {
+  min-height: 100dvh;
+  background: #fbf9f4;
+}
+.workspaceBar {
+  background: #244f41;
+  color: #fff;
+}
+.workspaceBar.licenses {
+  background: #353029;
+}
+.workspaceBar.studio {
+  background: #914324;
+}
+.workspaceBar .wrap {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 13px 0;
+}
+.workspaceBar b {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.workspaceBar .volver {
+  gap: 6px;
+  color: #fff;
+  font-weight: 500;
+  opacity: 0.9;
+}
+.workspaceBar .volver:hover {
+  color: #fff;
+  opacity: 1;
+}
+.workspaceBar .volver svg {
+  width: 16px;
+  height: 16px;
+}
+.workspaceBody {
+  padding: 10px 0 110px;
+  overflow-wrap: anywhere;
+}
+/* Lo que antes daba `dialog ...` a los paneles, ahora lo da la pagina.
+   Con :where() pesan lo mismo que una etiqueta sola, como pesaba `dialog p`:
+   asi .cotizacion label, .choices label o .marca label siguen ganando. */
+:where(.workspaceBody) h2 {
+  font-size: clamp(30px, 2.6vw, 40px);
+  margin-bottom: 14px;
+}
+:where(.workspaceBody) p {
+  line-height: 1.55;
+  margin: 16px 0;
+  color: #60594e;
+}
+:where(.workspaceBody) label {
+  font-weight: 600;
+  font-size: 15px;
+  display: block;
+  margin: 18px 0;
+}
+:where(.workspaceBody) input:not([type="checkbox"]) {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+}
+:where(.workspaceBody) small {
+  color: #945033;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* Equivale al viejo `dialog section section`: las secciones internas de los
+   paneles de siempre. Las secciones nuevas (.consejoBloque, la ficha PDF) traen su
+   propio marco y quedan fuera. */
+:where(.workspaceBody) section:where(:not(.consejoBloque):not(.revisionPdf):not(.catalogo)) {
+  padding: 15px 0;
+  border-top: 1px solid var(--border);
+}
+.workspaceBody > small + .pill {
+  margin-left: 12px;
+}
+.workspaceBody .pestanas {
+  margin-top: 8px;
+}
+
+/* --- El consejo, por secciones ---------------------------------------- */
+.consejo {
+  display: grid;
+  gap: 24px;
+}
+.consejoCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.consejoCabecera h2 {
+  margin: 6px 0;
+}
+.consejoCabecera p {
+  margin: 0;
+  max-width: 72ch;
+}
+.consejoAcciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.consejoAviso:empty {
+  display: none;
+}
+.consejoAviso {
+  margin: 0;
+  color: #24604b;
+  font-weight: 600;
+}
+.consejoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+.consejoGrid .principal,
+.consejoGrid .lateral {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+/* Clases propias del consejo: .bloque y .cuenta ya las usan PanelColectivo y
+   la pagina de marca con otro aspecto. */
+.consejoBloque {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  min-width: 0;
+}
+.consejoBloque > h3 {
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.consejoBloque .consejoCuenta {
+  font: 700 13px "DM Sans Variable", sans-serif;
+  background: #ae4222;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  letter-spacing: 0;
+}
+.consejoBloque > p {
+  margin: 0 0 14px;
+}
+.consejoBloque .vacio {
+  color: #716b60;
+  background: #f6f2ea;
+  border-radius: 12px;
+  padding: 14px;
+}
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.propuesta {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+}
+.propuesta > img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+.propuestaCuerpo {
+  padding: 14px 16px 16px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.propuestaCuerpo h4 {
+  font: 400 22px "DM Serif Display", serif;
+  letter-spacing: -0.02em;
+  margin: 2px 0 0;
+}
+.propuestaCuerpo p {
+  margin: 0;
+  color: #5d574c;
+  font-size: 14px;
+}
+.propuestaCuerpo small {
+  color: #8a8378;
+  font-weight: 500;
+}
+.propuestaCuerpo .nota {
+  background: #fdf7ea;
+  border-left: 3px solid #d9a441;
+  padding: 8px 10px;
+  border-radius: 0 10px 10px 0;
+  color: #5a3d07;
+}
+.propuestaBotones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.propuestaBotones .pill {
+  padding-inline: 14px;
+  font-size: 14px;
+}
+.consejoGrid .quote {
+  margin: 12px 0;
+}
+.consejoGrid .community .toolbar b {
+  font-size: 18px;
+}
+.lateral .consejoBloque .restrictions {
+  margin: 12px 0;
+}
+.publicadas .member {
+  padding: 10px 0;
+}
+@media (max-width: 1000px) {
+  .consejoGrid {
+    grid-template-columns: 1fr;
+  }
+}
