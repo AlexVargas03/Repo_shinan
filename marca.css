@@ -1,0 +1,728 @@
+/* Registro de marcas.
+   La misma forma que el expediente de un diseno, y a proposito: quien ha visto
+   registrar una obra reconoce la pantalla al registrar una empresa, que es
+   justo lo que este modulo quiere decir, que a los dos lados se pide lo mismo.
+   Tres columnas en escritorio: riel, paso y lo que sera publico. En movil, un
+   paso por pantalla y el riel pasa a barra horizontal. */
+
+dialog:has(.marca) {
+  width: min(97%, 1300px);
+  max-height: 94dvh;
+}
+dialog:has(.marca) section {
+  padding: 0;
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  color: #272620;
+}
+
+/* --- Cabecera --- */
+.marca .cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: start;
+  padding: 30px 34px 24px;
+  padding-right: 74px;
+  border-bottom: 1px solid #dcd8ce;
+}
+.marca .cabecera h2 {
+  font-size: 30px;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.marca .cabecera p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #6b6155;
+}
+
+/* --- Medidor de avance --- */
+.marca-medidor {
+  min-width: 300px;
+  padding: 14px 18px;
+  border: 1px solid #dcd8ce;
+  border-radius: 14px;
+  background: #fbf9f4;
+}
+.marca-medidor .sello {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+}
+.marca-medidor .sello svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.marca-medidor.verde .sello {
+  color: #215838;
+}
+.marca-medidor.ambar .sello {
+  color: #8a5a12;
+}
+.marca-medidor.rojo .sello {
+  color: #872a20;
+}
+.marca-medidor.gris .sello {
+  color: #6b6155;
+}
+.marca-medidor .dice {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b6155;
+}
+.marca-medidor .barra {
+  height: 6px;
+  margin: 11px 0 7px;
+  border-radius: 3px;
+  background: #e6e1d7;
+  overflow: hidden;
+}
+.marca-medidor .barra i {
+  display: block;
+  height: 100%;
+  background: #ae4222;
+}
+.marca-medidor.verde .barra i {
+  background: #215838;
+}
+.marca-medidor .cuenta {
+  margin: 0;
+  font-size: 12px;
+  color: #8a8073;
+}
+
+/* --- Las tres columnas --- */
+.marca .taller {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 300px;
+  align-items: start;
+  min-height: 0;
+}
+
+/* --- Riel --- */
+/* display:block y align-self:start a proposito: la regla global de `nav` (la
+   del encabezado del sitio) pone display:flex y align-items:center, que aqui
+   estira la columna y centra la lista a media altura. */
+.marca-riel {
+  display: block;
+  align-self: start;
+  border-right: 1px solid #dcd8ce;
+  padding: 18px 14px;
+  position: sticky;
+  top: 0;
+}
+.marca-riel ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.marca-riel .paso {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.marca-riel .paso:hover {
+  background: #f2efe8;
+}
+.marca-riel .paso.activo {
+  background: #fbe9e2;
+}
+.marca-riel .paso:focus-visible {
+  outline: 2px solid #ae4222;
+  outline-offset: -2px;
+}
+.marca-riel .marco {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1.5px solid #cfc8bb;
+  color: #8a8073;
+}
+.marca-riel .marco svg {
+  width: 14px;
+  height: 14px;
+}
+.marca-riel .paso.activo .marco {
+  border-color: #ae4222;
+  background: #ae4222;
+  color: #fff;
+}
+.marca-riel .paso.listo .marco {
+  border-color: #215838;
+  background: #215838;
+  color: #fff;
+}
+.marca-riel .texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.marca-riel .texto strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.marca-riel .texto small {
+  font-size: 11.5px;
+  color: #8a8073;
+}
+.marca-riel .faltan {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #e6e1d7;
+  color: #6b6155;
+  font-size: 11px;
+  font-weight: 600;
+}
+.marca-riel .paso.activo .faltan {
+  background: #ae4222;
+  color: #fff;
+}
+
+/* --- El paso activo --- */
+.marca .hoja {
+  padding: 24px 30px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+.marca .encabezado {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin: 0 0 4px;
+}
+.marca .encabezado .marco {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: #ae4222;
+  color: #fff;
+}
+.marca .encabezado .marco svg {
+  width: 18px;
+  height: 18px;
+}
+.marca .encabezado strong {
+  display: block;
+  font-size: 19px;
+}
+.marca .encabezado small {
+  font-size: 12.5px;
+  color: #8a8073;
+}
+
+/* --- Campos --- */
+/* `dialog label` global trae margin: 18px 0, que aqui abriria huecos de 36px
+   entre casillas de la misma fila: el espaciado lo lleva el gap de la columna.
+   Es la misma correccion que esta en expediente.css. */
+.marca .campo,
+.marca label {
+  margin: 0;
+  font-weight: 400;
+}
+.marca .campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.marca .campo .et {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0;
+}
+.marca .campo .ayuda {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8a8073;
+}
+.marca .campo input:not([type="checkbox"]),
+.marca .campo select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #cfc8bb;
+  border-radius: 11px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+}
+.marca .campo input:focus-visible,
+.marca .campo select:focus-visible,
+.marca .pill:focus-visible,
+.marca button:focus-visible {
+  outline: 2px solid #ae4222;
+  outline-offset: 1px;
+}
+.marca .campo input[aria-invalid="true"] {
+  border-color: #872a20;
+}
+.marca .par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+/* El aviso de error lleva icono ademas de color: el rojo solo no es senal. */
+.marca .malo {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #872a20;
+}
+.marca .malo svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 1px;
+}
+.marca .nota {
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid #dcd8ce;
+  border-radius: 13px;
+  background: #fbf9f4;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4a443c;
+}
+
+/* --- Quien firma --- */
+/* La regla global de `fieldset` es display:flex con align-items:center y
+   flex-wrap:wrap, pensada para las barras horizontales del sitio. En una
+   columna, align-items:center encoge cada campo a su contenido y lo centra,
+   y entre el selector de fecha y el texto del acuerdo el fieldset se hacia
+   mas ancho que la pantalla de un telefono. min-width:0 ademas deja que
+   encoja: sin el, el ancho minimo del contenido se escapa de la rejilla. */
+.marca .firmante {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 13px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #dcd8ce;
+  border-radius: 14px;
+}
+.marca .firmante input[type="date"] {
+  max-width: 100%;
+}
+.marca .firmante legend {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8073;
+}
+.marca .acuerdo {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 13px 15px;
+  border: 1px solid #dcd8ce;
+  border-radius: 13px;
+  background: #fbf9f4;
+  font-size: 13.5px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.marca .acuerdo input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  accent-color: #215838;
+}
+
+/* --- Documentos --- */
+.marca .papeles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.marca .papeles li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1.5px dashed #cfc8bb;
+  border-radius: 13px;
+  background: #fbf9f4;
+}
+.marca .papeles li.con {
+  border-style: solid;
+  border-color: #215838;
+  background: #fff;
+}
+.marca .papeles .marco {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  border: 1.5px solid #cfc8bb;
+  color: #a39889;
+}
+.marca .papeles li.con .marco {
+  border-color: #215838;
+  background: #215838;
+  color: #fff;
+}
+.marca .papeles .marco svg {
+  width: 16px;
+  height: 16px;
+}
+.marca .papeles .texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.marca .papeles .texto strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.marca .papeles .texto small {
+  font-size: 11.5px;
+  color: #8a8073;
+}
+.marca .papeles .huella {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 11px;
+  color: #215838;
+  overflow-wrap: anywhere;
+}
+
+/* --- Revision --- */
+.marca .alcance {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.marca .alcance > div {
+  padding: 15px 17px;
+  border: 1px solid #dcd8ce;
+  border-radius: 14px;
+}
+.marca .alcance .si {
+  background: #e0f1e4;
+  border-color: #c3dfca;
+}
+.marca .alcance .no {
+  background: #fdeeea;
+  border-color: #eccfc8;
+}
+.marca .alcance h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  font-size: 14px;
+}
+.marca .alcance .si h4 {
+  color: #215838;
+}
+.marca .alcance .no h4 {
+  color: #872a20;
+}
+.marca .alcance h4 svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.marca .alcance ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.marca .limite {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #4a443c;
+}
+.marca .pendiente {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #6b6155;
+}
+.marca .pendiente svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 1px;
+}
+
+/* --- Botones del modulo --- */
+/* `pill` es global; aqui solo se alinea el icono y se marca el deshabilitado,
+   para no redefinir el estilo del boton. */
+.marca .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  cursor: pointer;
+}
+.marca .pill svg {
+  width: 15px;
+  height: 15px;
+}
+.marca .pill:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.marca .pill.quitar {
+  color: #872a20;
+}
+.marca .pill.subir {
+  margin: 0;
+}
+
+.marca .entre {
+  display: flex;
+  justify-content: space-between;
+  gap: 11px;
+  margin-top: 7px;
+  padding-top: 17px;
+  border-top: 1px solid #ece8e0;
+}
+
+/* --- Lo que sera publico --- */
+/* La regla global `aside` trae text-align:center, background #ffe3c7 y
+   padding 10px, pensada para el aviso naranja del encabezado del sitio. Aqui
+   teñia la columna entera y centraba una lista que se lee en bandera. */
+.marca-publico {
+  align-self: start;
+  border-left: 1px solid #dcd8ce;
+  padding: 18px 16px;
+  background: none;
+  text-align: left;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.marca-publico .bloque {
+  min-width: 0;
+}
+.marca-publico .rotulo {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8a8073;
+}
+.marca-publico .tarjeta {
+  padding: 15px 16px;
+  border: 1px solid #dcd8ce;
+  border-radius: 15px;
+  background: #fff;
+}
+.marca-publico h4 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.marca-publico .meta {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #8a8073;
+}
+.marca-publico .sello {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 13px 0 0;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.marca-publico .sello svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.marca-publico .sello.verde {
+  background: #e0f1e4;
+  color: #215838;
+}
+.marca-publico .sello.ambar {
+  background: #fbf0dc;
+  color: #8a5a12;
+}
+.marca-publico .sello.rojo {
+  background: #fdeeea;
+  color: #872a20;
+}
+.marca-publico .sello.gris {
+  background: #f2efe8;
+  color: #8a8073;
+}
+.marca-publico .reservado {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #8a8073;
+}
+
+/* --- Dos columnas: cae el panel de lo publico --- */
+@media (max-width: 1180px) {
+  .marca .taller {
+    grid-template-columns: 214px minmax(0, 1fr);
+  }
+  /* Al caer debajo, los dos bloques se ponen uno al lado del otro en vez de
+     apilarse: de ancho completo, la tarjeta sola dejaria media pantalla
+     vacia. */
+  .marca-publico {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid #dcd8ce;
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 28px;
+    align-items: start;
+  }
+}
+
+/* --- Movil: un paso por pantalla, riel horizontal --- */
+@media (max-width: 820px) {
+  dialog:has(.marca) {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .marca .cabecera {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 22px 18px 16px;
+  }
+  .marca .cabecera h2 {
+    font-size: 24px;
+  }
+  .marca-medidor {
+    min-width: 0;
+  }
+  .marca .taller {
+    grid-template-columns: 1fr;
+  }
+  .marca-riel {
+    border-right: 0;
+    border-bottom: 1px solid #dcd8ce;
+    padding: 11px 12px;
+    position: static;
+    overflow-x: auto;
+  }
+  .marca-riel ol {
+    flex-direction: row;
+    gap: 7px;
+    min-width: max-content;
+  }
+  /* En horizontal solo caben el icono y la cuenta de pendientes: el titulo
+     del paso ya esta en grande dentro de la hoja. */
+  .marca-riel .paso {
+    grid-template-columns: auto auto;
+    padding: 7px 10px;
+  }
+  .marca-riel .texto {
+    display: none;
+  }
+  .marca .hoja {
+    padding: 20px 18px 24px;
+  }
+  .marca .par,
+  .marca .alcance {
+    grid-template-columns: 1fr;
+  }
+  .marca .papeles li {
+    grid-template-columns: 32px minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .marca .papeles li .pill {
+    grid-column: 2 / -1;
+  }
+  .marca .entre .pill {
+    flex: 1;
+    justify-content: center;
+  }
+  .marca-publico {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marca-riel .paso,
+  .marca .papeles li,
+  .marca-medidor .barra i {
+    transition:
+      background 0.14s ease,
+      border-color 0.14s ease,
+      width 0.2s ease;
+  }
+}

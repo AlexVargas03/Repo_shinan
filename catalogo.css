@@ -1,0 +1,368 @@
+/* Vitrina del catalogo. Reusa la paleta de style.css: --rust para el foco,
+   verde de sello #215838 para lo licenciable, ambar para lo condicionado y
+   gris para lo que no se licencia.
+
+   Todos los selectores van prefijados con .catalogo. Nada de reglas de
+   elemento sueltas: un `nav {display:flex; align-items:center}` global ya
+   descoloco el carril de ruta.css 350px hacia abajo, y el mismo error con
+   `label` o `select` romperia los formularios del taller.
+
+   Movil primero. Muchas marcas miran el catalogo desde el telefono y muchos
+   colectivos registran desde uno con mala señal, asi que la columna estrecha
+   es el caso normal y el carril de filtros es el añadido. */
+
+.catalogo {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 22px 16px 56px;
+}
+
+.catalogo-cabecera h1 {
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.catalogo-intro {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #5d584d;
+}
+
+.catalogo-cuerpo {
+  display: grid;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+/* --- Filtros ----------------------------------------------------------- */
+
+.catalogo-plegar {
+  width: 100%;
+  min-height: 44px;
+  justify-content: space-between;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fffdf8;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.catalogo-plegar .catalogo-chevron {
+  transition: transform 0.15s ease;
+}
+.catalogo-filtros.abierto .catalogo-plegar .catalogo-chevron {
+  transform: rotate(180deg);
+}
+
+.catalogo-campos {
+  display: none;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fffdf8;
+}
+.catalogo-filtros.abierto .catalogo-campos {
+  display: grid;
+}
+
+.catalogo-campos label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8d8779;
+}
+.catalogo-campos select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.catalogo-limpiar {
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+/* --- Recuento y resultados --------------------------------------------- */
+
+.catalogo-cuenta {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.catalogo-rejilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+.catalogo-celda {
+  display: flex;
+}
+
+/* --- Tarjeta ------------------------------------------------------------ */
+/* La tarjeta licenciable es un <button> y la no licenciable un <article>.
+   Comparten pinta pero no comportamiento: la segunda no entra en el recorrido
+   de tabulacion porque no hay nada que activar en ella. */
+
+.catalogo-tarjeta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fffdf8;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+}
+button.catalogo-tarjeta {
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+button.catalogo-tarjeta:hover {
+  border-color: var(--rust);
+  color: inherit;
+  transform: translateY(-2px);
+}
+button.catalogo-tarjeta:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+
+.catalogo-foto {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: #f3f1ea;
+  overflow: hidden;
+}
+.catalogo-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.catalogo-sinfoto {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #8d8779;
+}
+
+/* Lo no licenciable se aparta tambien visualmente, pero sin parecer averiado:
+   un poco menos de saturacion y el fondo apagado. El significado lo carga el
+   sello con su candado y su texto, nunca el color solo. */
+.catalogo-tarjeta.no_licenciable,
+.catalogo-tarjeta.sin_clasificar {
+  background: #faf8f3;
+  border-style: dashed;
+}
+.catalogo-tarjeta.no_licenciable .catalogo-foto img,
+.catalogo-tarjeta.sin_clasificar .catalogo-foto img {
+  filter: saturate(0.5);
+}
+
+.catalogo-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 15px 16px;
+  flex: 1;
+}
+.catalogo-titulo {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.catalogo-colectivo {
+  font-size: 13.5px;
+  color: #5d584d;
+}
+.catalogo-meta {
+  font-size: 12.5px;
+  color: #8d8779;
+}
+
+.catalogo-sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 9px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.catalogo-sello.disponible {
+  background: #e0f1e4;
+  color: #215838;
+}
+.catalogo-sello.aviso {
+  background: #fdf0d8;
+  color: #68450e;
+}
+.catalogo-sello.candado {
+  background: #eceadf;
+  color: #4f4a40;
+}
+.catalogo-sello > svg {
+  flex: 0 0 auto;
+}
+
+.catalogo-precio {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #8d8779;
+}
+.catalogo-protegido {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5d584d;
+}
+
+/* --- Vacio, paginado y pie ---------------------------------------------- */
+
+.catalogo-vacio {
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 26px 20px;
+  text-align: center;
+  background: #fffdf8;
+}
+.catalogo-vacio p {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #5d584d;
+}
+.catalogo-vacio button,
+.catalogo-mas {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.catalogo-vacio button:focus-visible,
+.catalogo-mas:focus-visible,
+.catalogo-limpiar:focus-visible,
+.catalogo-plegar:focus-visible,
+.catalogo-campos select:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+.catalogo-mas {
+  display: flex;
+  margin: 20px auto 0;
+}
+
+.catalogo-pie {
+  margin: 26px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  max-width: 70ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #8d8779;
+}
+
+/* --- Tableta: dos columnas, filtros plegados arriba --------------------- */
+
+@media (min-width: 560px) {
+  .catalogo {
+    padding: 28px 22px 64px;
+  }
+  .catalogo-cabecera h1 {
+    font-size: 34px;
+  }
+  .catalogo-rejilla {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .catalogo-campos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .catalogo-limpiar {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- Escritorio: carril de filtros a la izquierda, tres columnas --------- */
+
+@media (min-width: 900px) {
+  .catalogo-cuerpo {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .catalogo-plegar {
+    display: none;
+  }
+  /* Misma especificidad que la regla base, pero mas abajo en el archivo: el
+     carril se ve siempre en escritorio aunque el plegado quedara cerrado. */
+  .catalogo-filtros .catalogo-campos {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 0;
+    position: sticky;
+    top: 18px;
+  }
+  .catalogo-rejilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .catalogo-rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Quien pide menos movimiento no recibe el desplazamiento de la tarjeta. */
+@media (prefers-reduced-motion: reduce) {
+  button.catalogo-tarjeta,
+  .catalogo-plegar .catalogo-chevron {
+    transition: none;
+  }
+  button.catalogo-tarjeta:hover {
+    transform: none;
+  }
+}

@@ -5,13 +5,17 @@
   "scripts": {
     "build": "vite build && node offline.mjs",
     "dev": "vite",
-    "test": "node --test pricing.test.js publication.test.js passport.test.js anchor.test.js ruta.test.js expediente.test.js",
+    "test": "node --test pricing.test.js publication.test.js passport.test.js anchor.test.js ruta.test.js expediente.test.js cotizacion.test.js catalogo.test.js obra.test.js marca.test.js licencia.test.js panelcolectivo.test.js panelmarca.test.js",
     "test:sql": "node anchor.pgtest.mjs",
     "test:acreditacion": "node acreditacion.pgtest.mjs",
     "sql:bundle": "node sqlbundle.mjs",
     "test:registro": "node registro.pgtest.mjs",
     "test:comision": "node comision.pgtest.mjs",
-    "test:ficha": "node ficha.pgtest.mjs"
+    "test:ficha": "node ficha.pgtest.mjs",
+    "test:cotizacion": "node cotizacion.pgtest.mjs",
+    "test:marca": "node marca.pgtest.mjs",
+    "test:niveles": "node niveles.pgtest.mjs",
+    "test:firmas": "node firmas.pgtest.mjs"
   },
   "repository": {
     "type": "git",

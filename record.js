@@ -86,6 +86,89 @@ export async function readRecord(collective, endpoint, headers, signal) {
   return record && record.collective ? record : null;
 }
 
+// Lee una obra entera para la ficha publica. Junta tres fuentes porque
+// ninguna sola tiene todo: design_record_public trae el expediente, las fotos,
+// las firmas y el ancla; la tabla designs trae titulo, colectivo y relato; y
+// collective_record trae el reglamento del colectivo, que es lo que fija las
+// condiciones de uso.
+//
+// Las tres van en paralelo a proposito. En secuencia serian tres viajes de ida
+// y vuelta encadenados, y esta pagina se abre desde un telefono con mala
+// senal. Si falla el reglamento la ficha igual se muestra: es lo accesorio.
+// Si falla el expediente, no hay ficha.
+//
+// IMPORTANTE, y es el unico reacomodo que hace esta funcion: 'firmas' llega
+// al primer nivel desde el servidor y la vista las lee dentro de 'anchor',
+// porque resumenPrueba(sello) llama a firmas(sello). El servidor las deja
+// fuera a proposito -- no forman parte de la preimagen anclada -- y es aqui,
+// al montar la pagina, donde se meten donde la vista mira. Por eso
+// 'firmas_ancladas' se queda arriba: la vista lo usa para decir que el sello
+// no las cubre.
+export async function readObra(design, endpoint, headers, signal) {
+  if (typeof design !== "string" || !design.trim()) return null;
+  const rpc = (nombre, body) =>
+    fetch(new URL("/rest/v1/rpc/" + nombre, endpoint), {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal,
+      cache: "no-store",
+    });
+
+  const [fichaR, obraR] = await Promise.all([
+    rpc("design_record_public", { d: design }),
+    fetch(
+      new URL(
+        "/rest/v1/designs?select=id,title,collective,region,technique,story,sensitivity" +
+          "&id=eq." + encodeURIComponent(design),
+        endpoint,
+      ),
+      { headers, signal, cache: "no-store" },
+    ),
+  ]);
+  if (!fichaR.ok || !obraR.ok) throw Error("No disponible");
+
+  const cuerpo = await fichaR.text();
+  const ficha = cuerpo ? JSON.parse(cuerpo) : null;
+  const fila = (await obraR.json())[0];
+  // design_record_public ya filtra por status='approved'. Sin fila de designs
+  // tampoco hay nada que enseñar: la obra no esta publicada.
+  if (!ficha || !fila) return null;
+
+  let marco = null;
+  try {
+    marco = await readRecord(fila.collective, endpoint, headers, signal);
+  } catch {
+    // El reglamento es accesorio para esta pagina. Que no cargue no justifica
+    // negarle la ficha a quien la pidio.
+  }
+
+  const autores = Array.isArray(ficha.record?.authors) ? ficha.record.authors : [];
+  return {
+    design,
+    title: fila.title,
+    collective: fila.collective,
+    region: fila.region,
+    technique: fila.technique,
+    sensitivity: fila.sensitivity,
+    story: fila.story,
+    // No hay columna story_by: la autoria del relato se toma de la primera
+    // persona del expediente, que es quien lo documento.
+    story_by: autores[0]?.name || null,
+    // Tampoco hay story_permission. Se trata como publicable, que es lo que
+    // significa hoy que el relato este en una obra ya aprobada.
+    story_permission: true,
+    level: ficha.level,
+    record: ficha.record,
+    photos: ficha.photos || [],
+    conditions: marco?.framework || null,
+    firmas_ancladas: ficha.firmas_ancladas,
+    anchor: ficha.anchor
+      ? { ...ficha.anchor, firmas: ficha.firmas || [] }
+      : null,
+  };
+}
+
 export const ENTIDAD = {
   comunidad_nativa: "Comunidad nativa",
   comunidad_campesina: "Comunidad campesina",

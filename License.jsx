@@ -2,8 +2,17 @@ import React, { useState, useEffect } from "react";
 import { estimate } from "./pricing";
 import { split } from "./record";
 import { passportPath } from "./passport";
+import { TERRITORIOS } from "./licencia";
 import { QrCode } from "lucide-react";
 import "./license.css";
+// El territorio paso a vocabulario cerrado cuando se unificaron
+// requests.territory y la territory_scope que traia niveles.sql. En una
+// licencia se lee en prosa, asi que el slug se traduce: "nacional" a secas no
+// le dice nada a quien recibe el documento. Las solicitudes anteriores traen
+// texto libre ('Ucayali', 'Peru') y se imprimen tal cual, que es lo correcto:
+// es lo que de verdad se autorizo.
+const territorio = (t) => TERRITORIOS[t]?.nombre || t;
+
 const money = (n) =>
   new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(
     n,
@@ -96,7 +105,7 @@ export function License({ row: r, client, title, collective, refresh }) {
         </p>
         <p>
           Uso temporal, no exclusivo e intransferible para <b>{r.company}</b> en{" "}
-          {r.territory}. Hasta {r.units} prendas durante {r.months} meses.
+          {territorio(r.territory)}. Hasta {r.units} prendas durante {r.months} meses.
         </p>
         <p>
           <b>Uso autorizado en el modelo</b>

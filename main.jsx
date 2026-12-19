@@ -1,6 +1,8 @@
 import { homeFor, Profile } from "./Community";
 import { faltan } from "./config";
 import { passportPath } from "./passport";
+import { readObra } from "./record";
+import { endpoint, headers } from "./store";
 import { QrCode, ShieldCheck } from "lucide-react";
 import { client } from "./Buyer";
 import { Studio, Authorize, Panel } from "./Studio";
@@ -30,6 +32,9 @@ import "./style.css";
 import { local, catalog, sync } from "./store";
 const Editor = React.lazy(() => import("./Editor"));
 const Passport = React.lazy(() => import("./PassportView"));
+const Obra = React.lazy(() =>
+  import("./ObraView").then((m) => ({ default: m.Obra })),
+);
 const demos = [
   [
     "Caminos de arcilla",
@@ -819,6 +824,41 @@ const Verify = React.lazy(() =>
 );
 const licenseId = new URLSearchParams(location.search).get("licencia");
 const passportId = new URLSearchParams(location.search).get("pasaporte");
+const obraId = new URLSearchParams(location.search).get("obra");
+
+// La ficha publica del diseno. ObraView recibe la obra ya montada por props
+// -- se diseno asi para poder verla con datos de ejemplo sin servidor -- de
+// modo que el viaje a la base vive aqui, que es donde ya viven las otras dos
+// rutas.
+//
+// Mientras carga NO se muestra nada parecido a una ficha: una pagina que se
+// pinta a medias y luego rellena los sellos invita a sacarle una captura antes
+// de que termine de comprobarse.
+function FichaPublica({ id }) {
+  const [estado, setEstado] = useState({ cargando: true });
+  useEffect(() => {
+    const corte = new AbortController();
+    setEstado({ cargando: true });
+    readObra(id, endpoint, headers, corte.signal)
+      .then((obra) =>
+        setEstado(obra ? { obra } : { error: "Esta obra no está publicada." }),
+      )
+      .catch((e) =>
+        e.name === "AbortError"
+          ? null
+          : setEstado({ error: "No se pudo abrir la ficha. Vuelve a intentarlo." }),
+      );
+    return () => corte.abort();
+  }, [id]);
+  if (estado.cargando) return <p role="status">Abriendo la ficha…</p>;
+  if (estado.error) return <p role="alert">{estado.error}</p>;
+  return (
+    <Obra
+      obra={estado.obra}
+      onSolicitar={(d) => (location.href = "/?solicitar=" + d)}
+    />
+  );
+}
 
 // Sin configuracion no se arranca. Antes la app caia a la base de PRODUCCION
 // cuando faltaban las variables, asi que un despliegue mal configurado no
@@ -851,6 +891,10 @@ createRoot(document.getElementById("root")).render(
   licenseId !== null ? (
     <React.Suspense fallback={<p>Verificando…</p>}>
       <Verify id={licenseId} demos={demos} />
+    </React.Suspense>
+  ) : obraId !== null ? (
+    <React.Suspense fallback={<p>Abriendo la ficha…</p>}>
+      <FichaPublica id={obraId} />
     </React.Suspense>
   ) : passportId === null ? (
     <App />

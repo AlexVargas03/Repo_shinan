@@ -1,5 +1,9 @@
-// Junta las siete migraciones en el orden obligatorio, para pegarlas de una
-// sola vez en el SQL Editor de Supabase. El resultado es derivado: no se
+// Junta las once migraciones en el orden obligatorio, para pegarlas de una
+// sola vez en el SQL Editor de Supabase. El orden no es alfabetico ni
+// cronologico: cada archivo asume lo que dejaron los anteriores. niveles.sql
+// va antes que cotizacion.sql porque cotizacion.pgtest.mjs comprueba su
+// vocabulario de territorio contra public.territory_rank, que define niveles.
+// El resultado es derivado: no se
 // versiona, se regenera con  npm run sql:bundle
 import { readFileSync, writeFileSync } from "node:fs";
 const partes = [
@@ -10,6 +14,10 @@ const partes = [
   "registro.sql",
   "comision.sql",
   "ficha.sql",
+  "marca.sql",
+  "niveles.sql",
+  "cotizacion.sql",
+  "firmas.sql",
 ];
 const salida = "migracion-shinan.sql";
 writeFileSync(

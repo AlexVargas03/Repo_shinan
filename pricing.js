@@ -1,4 +1,15 @@
-export function estimate({ profile, units, months }) {
+// Cotizacion de referencia. La escalera original -- dos bandas, MYPE y
+// Mediana -- sigue intacta y es la que se aplica cuando la solicitud no trae
+// nivel: hay licencias emitidas con esos importes y cambiarlos reescribiria
+// el historial de lo que se cotizo.
+//
+// Con nivel manda el nivel, y el calculo vive en licencia.js junto al
+// catalogo. Aqui solo se enruta: duplicar las bandas en los dos archivos es
+// como se acabo teniendo el 20 % de comision escrito a mano en siete sitios.
+import { precioDeNivel } from "./licencia.js";
+
+export function estimate({ profile, units, months, tier, minFee } = {}) {
+  if (tier) return precioDeNivel({ tier, units, months, minFee });
   const n = Number(units),
     m = Number(months);
   if (

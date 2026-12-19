@@ -1,0 +1,500 @@
+/* Ficha publica del diseno.
+   Dos columnas en escritorio: el contenido manda en ancho y la prueba se
+   queda fija al lado, visible sin bajar. En telefono pasa a una columna y la
+   prueba cae al final, que es donde tiene sentido leerla, con un enlace de
+   salto arriba para quien venga justamente a comprobarla.
+   Los colores son los del resto del proyecto; el verde y el rojo del sello
+   son los mismos que usa passport.css para no decir lo mismo de dos maneras.
+   El color nunca va solo: cada estado lleva icono y texto. */
+
+.obra {
+  max-width: 1400px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.obra main {
+  width: 88%;
+  margin: 20px auto 70px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 26px;
+  align-items: start;
+}
+.obra .contenido {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Enlace de salto: solo aparece donde sirve, que es cuando la prueba ha
+   bajado al final de la pagina. En escritorio esta a la vista, al lado. */
+.obra .salto {
+  display: none;
+  width: 92%;
+  margin: 10px auto 0;
+  border: 1px solid var(--rust);
+  border-radius: 60px;
+  padding: 11px 18px;
+  text-align: center;
+  font-weight: 650;
+  color: var(--rust);
+}
+
+.obra section {
+  border-radius: 22px;
+  background: #fffefa;
+  border: 1px solid var(--border);
+  padding: clamp(20px, 3vw, 34px);
+}
+.obra h1 {
+  font-size: clamp(36px, 4.4vw, 60px);
+  line-height: 1.05;
+  margin: 10px 0 6px;
+}
+.obra h2 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  margin: 0 0 12px;
+}
+.obra h3 {
+  font-size: 21px;
+  margin: 20px 0 8px;
+}
+.obra small {
+  color: #974728;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+}
+.obra p {
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.obra .texto {
+  white-space: pre-line;
+}
+.obra .nativo {
+  font-size: 20px;
+  color: #4c463c;
+}
+.obra .place {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #4c463c;
+}
+.obra .place svg {
+  color: var(--rust);
+  flex: none;
+}
+.obra .cargo {
+  color: #665e53;
+  font-size: 14px;
+  margin: 4px 0;
+}
+.obra .ayuda {
+  color: #665e53;
+  font-size: 14px;
+}
+.obra .nota {
+  border-left: 3px solid var(--rust);
+  padding-left: 14px;
+  margin: 14px 0;
+}
+.obra .limites {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 20px;
+  color: #665e53;
+  font-size: 14px;
+}
+.obra .signal {
+  margin: 16px 0 0;
+  font-size: 15px;
+}
+
+/* Imagenes ---------------------------------------------------------------- */
+.obra .lienzo {
+  position: relative;
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #efebe3;
+}
+.obra .lienzo img {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 40vw, 520px);
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+/* Marca de agua: repetida y en diagonal para que recortar una esquina no la
+   quite. Discreta a proposito: tapar la obra seria impedir que la marca vea
+   lo que va a licenciar. */
+.obra .agua {
+  position: absolute;
+  inset: -20%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 26px 44px;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+.obra .agua span {
+  color: #fff;
+  opacity: 0.3;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(20, 14, 8, 0.45);
+}
+.obra .lienzo figcaption {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  background: #241a0fd9;
+  color: #fff;
+  border-radius: 40px;
+  padding: 7px 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.obra .ranuras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.obra .ranura {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 7px;
+  background: #fff;
+  width: 112px;
+}
+.obra .ranura img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 9px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.obra .ranura span {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+.obra .ranura.activa {
+  border-color: var(--rust);
+  box-shadow: inset 0 0 0 1px var(--rust);
+}
+
+/* Autoria, motivo, tecnica -------------------------------------------------- */
+.obra .personas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.obra .personas li {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.obra .personas li:last-child {
+  border-bottom: 0;
+}
+.obra .nombre {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+}
+.obra .etiquetas {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.obra .etiquetas li {
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 5px 14px;
+  font-size: 14px;
+}
+.obra .facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+.obra .facts dt {
+  color: #665e53;
+}
+.obra .facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.obra .rules {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.obra .condiciones.destacada {
+  border-color: var(--rust);
+  box-shadow: 0 0 0 1px var(--rust);
+}
+.obra .accion button {
+  margin-top: 8px;
+  height: 50px;
+  padding: 0 28px;
+}
+.obra .accion.no {
+  background: #f7f4ef;
+}
+
+/* La prueba ---------------------------------------------------------------- */
+/* style.css centra todo lo que vaya en un <aside> y le pone fondo naranja.
+   No puedo tocar ese archivo, asi que lo neutralizo aqui: el elemento sigue
+   siendo un aside porque es lo que es, pero no hereda su pinta. */
+.obra .pruebas {
+  text-align: left;
+  border-radius: 22px;
+  background: #fffefa;
+  border: 1px solid var(--border);
+  padding: 22px;
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.obra .pruebas h2 {
+  font-size: 28px;
+}
+.obra .sello {
+  border-radius: 14px;
+  border: 1px solid #d9d2c7;
+  background: #f7f4ef;
+  padding: 14px 16px;
+  margin: 4px 0 10px;
+}
+.obra .sello .estado {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  color: #5c544a;
+}
+.obra .sello .estado svg {
+  flex: none;
+}
+.obra .sello p {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.obra .sello.verificado {
+  border-color: #1f7a4d;
+  background: #eef7f1;
+}
+.obra .sello.verificado .estado {
+  color: #1f7a4d;
+}
+.obra .sello.invalido {
+  border-color: #b4321f;
+  background: #fbefec;
+}
+.obra .sello.invalido .estado {
+  color: #b4321f;
+}
+
+.obra .firma {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.obra .firma .quien {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+.obra .firma .quien svg {
+  color: #1f7a4d;
+  width: 17px;
+  flex: none;
+}
+.obra .firma.falta .cargo {
+  color: #872a20;
+}
+
+/* El hash entero y seleccionable con el teclado: es lo que permite cotejarlo
+   contra otra fuente. Un campo de solo lectura y no un <code> justamente para
+   poder enfocarlo y copiarlo sin raton. */
+.obra .hex {
+  margin: 12px 0;
+}
+.obra .hex label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  color: #665e53;
+  margin-bottom: 5px;
+}
+.obra .hex textarea {
+  width: 100%;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fbf9f4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.obra .hex .copiar {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--rust);
+  gap: 6px;
+}
+.obra .hex .copiar svg {
+  width: 15px;
+}
+.obra .hex small {
+  display: block;
+  margin-top: 4px;
+  color: #665e53;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.obra .externo {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--rust);
+  font-weight: 650;
+  font-size: 15px;
+}
+.obra .externo svg {
+  width: 17px;
+}
+/* La advertencia de que la transaccion es de ejemplo tiene que caer debajo
+   del enlace, no pegada a el: leidas seguidas parecen una sola frase. */
+.obra .externo + small {
+  display: block;
+  margin-top: 6px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.obra .verificar {
+  width: 100%;
+  margin-top: 14px;
+}
+.obra .pasos {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 14px 0 0;
+}
+.obra .pasos summary {
+  font-weight: 650;
+  color: var(--rust);
+  font-size: 14px;
+}
+.obra .pasos ol {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+}
+.obra .pasos .hash {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #665e53;
+  word-break: break-all;
+}
+.obra .limites.alerta {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: #872a20;
+}
+.obra .limites.alerta svg {
+  flex: none;
+  width: 18px;
+}
+
+/* Teclado: style.css no define foco visible y aqui hay campos, botones y
+   miniaturas. Sin esto no se sabe donde se esta. */
+.obra a:focus-visible,
+.obra button:focus-visible,
+.obra textarea:focus-visible,
+.obra summary:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (max-width: 1024px) {
+  .obra main {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 18px;
+  }
+  .obra .pruebas {
+    padding: 18px;
+  }
+}
+@media (max-width: 900px) {
+  .obra main {
+    grid-template-columns: 100%;
+    width: 92%;
+    gap: 16px;
+  }
+  .obra .salto {
+    display: block;
+  }
+  .obra .pruebas {
+    position: static;
+  }
+}
+@media (max-width: 420px) {
+  .obra main {
+    width: 94%;
+  }
+  .obra section {
+    border-radius: 18px;
+  }
+  .obra .ranura {
+    width: calc(50% - 5px);
+  }
+  .obra .ranura img {
+    width: 100%;
+  }
+  .obra .facts {
+    grid-template-columns: 100%;
+    gap: 2px;
+  }
+  .obra .facts dd {
+    margin-bottom: 10px;
+  }
+}

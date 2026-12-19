@@ -1,0 +1,450 @@
+/* Niveles de licencia.
+   En escritorio las cuatro tarjetas van en rejilla y cada una muestra su
+   alcance completo: el comprador compara de un vistazo, que es justo la
+   decision que tiene que tomar. En movil es una tarjeta por fila, con el
+   alcance plegado a dos columnas estrechas en vez de una lista larga.
+
+   La tarjeta entera es la etiqueta del radio, asi que el area de toque es la
+   tarjeta y no un circulo de 16px. El circulo se dibuja igual, porque sin el
+   nadie reconoce que es una eleccion excluyente. */
+
+.niveles {
+  --oxido: #ae4222;
+  --tinta: #272620;
+  --borde: #dcd8ce;
+  --fondo: #fbf9f4;
+  --verde: #215838;
+  --verde-fondo: #e0f1e4;
+  --rojo: #872a20;
+  --apagado: #6b6155;
+  color: var(--tinta);
+}
+
+/* Los dialogos del proyecto ponen margin: 18px 0 a todo label, y aqui eso
+   abriria huecos de 36px entre tarjetas. Mismo arreglo que aplica
+   expediente.css con su prefijo. */
+.niveles label,
+.niveles fieldset,
+.niveles p {
+  margin: 0;
+}
+
+.niveles fieldset {
+  border: 0;
+  padding: 0;
+}
+
+.niveles legend {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 23px;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.niveles .guia {
+  color: var(--apagado);
+  font-size: 14.5px;
+  line-height: 1.5;
+  max-width: 56ch;
+  margin-bottom: 18px;
+}
+
+/* --- Tarjetas --- */
+.niveles .tarjetas,
+.niveles.tabla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.niveles .tarjeta {
+  position: relative;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.niveles .tarjeta.puesta {
+  border-color: var(--oxido);
+  box-shadow: 0 0 0 1px var(--oxido);
+}
+
+.niveles .tarjeta.apagada {
+  background: var(--fondo);
+  opacity: 0.72;
+}
+
+/* El radio se oculta a la vista pero no al teclado ni al lector: el foco
+   tiene que poder llegar y anunciarse. */
+.niveles .tarjeta input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.niveles .tarjeta label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 16px 13px;
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+}
+
+.niveles .tarjeta input:focus-visible + label {
+  outline: 2px solid var(--oxido);
+  outline-offset: -2px;
+}
+
+.niveles .cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* El circulo del radio, dibujado a mano para que quepa junto al titulo. */
+.niveles .tarjeta label .cabeza b::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 9px;
+  border: 1.5px solid #b4ac9e;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+.niveles .tarjeta input:checked + label .cabeza b::before {
+  border: 4.5px solid var(--oxido);
+}
+
+.niveles .cabeza b {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.niveles .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  color: var(--apagado);
+}
+
+.niveles .marca svg {
+  width: 13px;
+  height: 13px;
+}
+
+.niveles .marca.sugerida {
+  background: var(--verde-fondo);
+  border-color: #b9dcc3;
+  color: var(--verde);
+}
+
+.niveles .tarjeta.exclusiva .marca {
+  background: #f6ebe6;
+  border-color: #e3c6ba;
+  color: var(--oxido);
+}
+
+.niveles .resumen {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--apagado);
+}
+
+.niveles .precio {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.niveles .precio .aviso {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--rojo);
+}
+
+.niveles .precio .aviso svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 1px;
+}
+
+/* --- Alcance --- */
+.niveles .alcance,
+.licencia-alcance .alcance {
+  list-style: none;
+  margin: 0;
+  padding: 13px 16px 15px;
+  border-top: 1px dashed var(--borde);
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+
+/* minmax(0,...) y no 1fr a secas: una celda de rejilla mide por defecto su
+   contenido minimo, y 'Prenda de vestir · Accesorio (bolso, pañuelo, calzado)'
+   ensanchaba la columna hasta desbordar la pantalla de un telefono. */
+.niveles .alcance li,
+.licencia-alcance .alcance li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: start;
+  /* Sin align-content las dos filas de la celda se reparten el alto cuando la
+     de al lado tiene una linea mas, y el valor de la derecha aparece hundido
+     respecto al de la izquierda. */
+  align-content: start;
+  min-width: 0;
+}
+
+.niveles .alcance svg,
+.licencia-alcance .alcance svg {
+  width: 15px;
+  height: 15px;
+  color: var(--apagado);
+  grid-row: span 2;
+  margin-top: 2px;
+}
+
+.niveles .alcance .et,
+.licencia-alcance .alcance .et {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--apagado);
+}
+
+.niveles .alcance .valor,
+.licencia-alcance .alcance .valor {
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Lo que el pedido se pasa va marcado con texto y con subrayado, no solo con
+   color: el aviso de arriba lo dice con palabras. */
+.niveles .alcance .pasa {
+  color: var(--rojo);
+  text-decoration: underline wavy;
+  text-underline-offset: 3px;
+}
+
+/* --- Resultado --- */
+.niveles .resultado {
+  margin-top: 18px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  padding: 16px 18px;
+}
+
+.niveles .resultado .cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.niveles .resultado small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--apagado);
+}
+
+.niveles .resultado b {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.niveles .resultado .letra {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--apagado);
+  max-width: 58ch;
+}
+
+/* --- Notas --- */
+.niveles .nota,
+.licencia-alcance .nota {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.niveles .nota svg,
+.licencia-alcance .nota svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.niveles .nota.marcada,
+.licencia-alcance .nota.marcada {
+  border-color: #e0bdb6;
+  background: #fbf0ed;
+  color: var(--rojo);
+}
+
+.niveles .nota.exclusiva {
+  border-color: #e3c6ba;
+  background: #f9f1ed;
+}
+
+/* --- Licencia emitida --- */
+.licencia-alcance {
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #fff;
+  padding: 0;
+  color: #272620;
+}
+
+.licencia-alcance h3 {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  margin: 0;
+  padding: 16px 18px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.licencia-alcance .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f6ebe6;
+  border: 1px solid #e3c6ba;
+  color: #ae4222;
+}
+
+.licencia-alcance .marca svg {
+  width: 13px;
+  height: 13px;
+}
+
+.licencia-alcance .sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 18px 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #dcd8ce;
+  background: #fbf9f4;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.licencia-alcance .sello svg {
+  width: 15px;
+  height: 15px;
+}
+
+.licencia-alcance .sello.green {
+  background: #e0f1e4;
+  border-color: #b9dcc3;
+  color: #215838;
+}
+
+.licencia-alcance .sello.red {
+  background: #fbf0ed;
+  border-color: #e0bdb6;
+  color: #872a20;
+}
+
+.licencia-alcance .nota {
+  margin: 0 18px 16px;
+}
+
+/* --- Movil --- */
+@media (max-width: 720px) {
+  .niveles .tarjetas,
+  .niveles.tabla {
+    grid-template-columns: 1fr;
+  }
+
+  .niveles legend {
+    font-size: 20px;
+  }
+
+  .niveles .resultado b {
+    font-size: 26px;
+  }
+
+  /* Dos columnas para el alcance: en un telefono una lista de cinco filas
+     empuja el boton de elegir fuera de la pantalla. */
+  .niveles .alcance,
+  .licencia-alcance .alcance {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* Solo tirada y duracion comparten fila: son dos cifras cortas. Lo demas
+     ocupa el ancho entero, porque partido en dos columnas se lee peor que
+     en una linea larga. */
+  .niveles .alcance li:nth-child(n + 3),
+  .licencia-alcance .alcance li:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .niveles .tarjeta {
+    transition: none;
+  }
+}
+
+@media print {
+  .niveles .tarjeta:not(.puesta) {
+    display: none;
+  }
+
+  .niveles .resultado,
+  .licencia-alcance {
+    border-color: #999;
+  }
+}

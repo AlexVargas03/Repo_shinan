@@ -1,0 +1,527 @@
+/* Panel del colectivo.
+   Paleta de style.css: oxido #ae4222 para lo propio del colectivo, tinta
+   #272620, borde #dcd8ce, fondo #fbf9f4, verde #215838 sobre #e0f1e4 para lo
+   comprobado y rojo #872a20 para lo que no cuadra. Las variables --rust,
+   --ink y --border viven en body, asi que aqui se usan tal cual.
+
+   El color nunca es la unica señal: cada estado lleva ademas su icono y su
+   texto, y los tonos se distinguen tambien por el grosor del borde izquierdo.
+
+   Nada de tablas. En escritorio son dos columnas; por debajo de 900px una
+   sola, y cada autorizacion y cada solicitud es una tarjeta que se lee de
+   arriba abajo sin desplazar en horizontal. */
+
+.panelcolectivo {
+  --verde: #215838;
+  --verde-fondo: #e0f1e4;
+  --rojo: #872a20;
+  --rojo-fondo: #fce4df;
+  --ambar: #68450e;
+  --ambar-fondo: #f8ecd8;
+  --gris: #8d8779;
+  --prosa: #5d584d;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* El dialogo de main.jsx mide 550px, que para este panel es una vista de
+   telefono agrandada. Crece solo cuando contiene el panel, igual que hace
+   expediente.css, para no tocar los demas. */
+dialog:has(.panelcolectivo) {
+  width: min(97%, 1180px);
+  max-height: 94dvh;
+}
+
+/* Foco visible en todo lo que se puede alcanzar con el teclado. No se delega
+   en el del navegador porque sobre el fondo crema casi no se ve. */
+.panelcolectivo a:focus-visible,
+.panelcolectivo button:focus-visible,
+.panelcolectivo summary:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* --- Cabecera --- */
+.panelcolectivo .pc-cabecera {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.panelcolectivo .pc-cabecera small {
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gris);
+}
+.panelcolectivo .pc-cabecera h2 {
+  font-family: "DM Serif Display", serif;
+  font-size: 29px;
+  font-weight: 400;
+  margin: 4px 0 6px;
+  padding: 0;
+}
+.panelcolectivo .pc-cabecera p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--prosa);
+}
+
+.panelcolectivo .cargando {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--gris);
+  font-size: 15px;
+  padding: 28px 0;
+}
+
+/* --- Aviso de procedencia de los datos --- */
+.panelcolectivo .aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 16px 0 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #fffdf8;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--prosa);
+}
+.panelcolectivo .aviso svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.panelcolectivo .aviso.malo {
+  border-color: #e7bdb4;
+  border-left-width: 4px;
+  background: var(--rojo-fondo);
+  color: var(--rojo);
+}
+
+/* --- Cifras del resumen --- */
+.panelcolectivo .cifras {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.panelcolectivo .cifra {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fbf9f4;
+}
+.panelcolectivo .cifra.avisa {
+  border-left-color: var(--rust);
+  background: #fffaf7;
+}
+.panelcolectivo .cifra .icono {
+  display: block;
+  color: var(--rust);
+  margin-bottom: 6px;
+}
+.panelcolectivo .cifra strong {
+  display: block;
+  font-family: "DM Serif Display", serif;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.panelcolectivo .cifra .rotulo {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.panelcolectivo .cifra small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--gris);
+}
+
+/* --- Dos columnas en escritorio --- */
+.panelcolectivo .columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 22px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+/* --- Bloques --- */
+.panelcolectivo .bloque {
+  margin-top: 26px;
+}
+.panelcolectivo .bloque h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.panelcolectivo .bloque h3 svg {
+  color: var(--rust);
+  flex: 0 0 auto;
+}
+.panelcolectivo .explica {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--prosa);
+  max-width: 56ch;
+}
+.panelcolectivo .nada {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--gris);
+}
+
+/* --- Niveles de ficha --- */
+.panelcolectivo .niveles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panelcolectivo .niveles > li {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.panelcolectivo .niveles > li:last-child {
+  border-bottom: 0;
+}
+.panelcolectivo .niveles .nombre {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panelcolectivo .niveles .nombre em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--verde-fondo);
+  color: var(--verde);
+}
+.panelcolectivo .niveles .cuenta {
+  font-size: 13px;
+  color: var(--prosa);
+}
+.panelcolectivo .niveles .cuenta small {
+  font-size: 12.5px;
+  color: var(--gris);
+}
+
+/* Barras: decoracion. La cifra va siempre escrita al lado. */
+.panelcolectivo .barra {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: #ece8de;
+  overflow: hidden;
+}
+.panelcolectivo .barra i {
+  display: block;
+  height: 100%;
+  background: var(--rust);
+  border-radius: 4px;
+  min-width: 0;
+}
+.panelcolectivo .niveles .anclable .barra i {
+  background: var(--verde);
+}
+
+/* --- Tarjetas de autorizacion y de solicitud --- */
+.panelcolectivo .tarjetas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.panelcolectivo .tarjeta {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fffdf8;
+}
+.panelcolectivo .tarjeta.por-vencer,
+.panelcolectivo .tarjeta.tarde {
+  border-left-color: var(--rust);
+}
+.panelcolectivo .tarjeta.vigente {
+  border-left-color: var(--verde);
+}
+.panelcolectivo .tarjeta.vencida {
+  border-left-color: #cfc9bc;
+  background: #faf8f3;
+}
+.panelcolectivo .tarjeta h4 {
+  margin: 0 0 7px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.panelcolectivo .tarjeta p {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--prosa);
+}
+.panelcolectivo .tarjeta p svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--gris);
+}
+.panelcolectivo .tarjeta .plazo.por-vencer,
+.panelcolectivo .tarjeta .plazo.tarde {
+  color: var(--rust);
+  font-weight: 600;
+}
+.panelcolectivo .tarjeta .plazo.por-vencer svg,
+.panelcolectivo .tarjeta .plazo.tarde svg {
+  color: var(--rust);
+}
+.panelcolectivo .tarjeta .importe {
+  font-weight: 600;
+  color: var(--ink);
+}
+.panelcolectivo .tarjeta .asamblea {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ambar-fondo);
+  color: var(--ambar);
+}
+.panelcolectivo .tarjeta .asamblea svg {
+  color: var(--ambar);
+}
+.panelcolectivo .tarjeta .ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 11px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rust);
+  border-bottom: 1px solid #e3cfc7;
+  padding-bottom: 2px;
+}
+.panelcolectivo .tarjeta .ficha:hover {
+  border-bottom-color: var(--rust);
+}
+
+/* Lo vencido se guarda detras de un resumen: sigue ahi, pero no compite con
+   lo que todavia se puede decidir. */
+.panelcolectivo .pasadas {
+  margin-top: 12px;
+}
+.panelcolectivo .pasadas summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gris);
+  padding: 6px 0;
+}
+.panelcolectivo .pasadas[open] summary {
+  margin-bottom: 10px;
+}
+
+/* --- Sellos --- */
+.panelcolectivo .sello {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: #f5f2ea;
+  color: var(--prosa);
+}
+.panelcolectivo .sello b {
+  font-size: 13.5px;
+}
+.panelcolectivo .sello .icono {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.panelcolectivo .sello.verde {
+  background: var(--verde-fondo);
+  color: var(--verde);
+}
+.panelcolectivo .sello.rojo {
+  background: var(--rojo-fondo);
+  color: var(--rojo);
+}
+.panelcolectivo .sello.espera {
+  background: var(--ambar-fondo);
+  color: var(--ambar);
+}
+.panelcolectivo .sello.neutro {
+  background: #f5f2ea;
+  color: var(--gris);
+}
+
+/* --- Dinero por mes --- */
+.panelcolectivo .meses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panelcolectivo .meses > li {
+  display: grid;
+  grid-template-columns: 9.5em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.panelcolectivo .meses > li:last-child {
+  border-bottom: 0;
+}
+.panelcolectivo .meses .mes {
+  color: var(--prosa);
+}
+.panelcolectivo .meses .monto {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.panelcolectivo .aparte {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: #f5f2ea;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--prosa);
+}
+.panelcolectivo .aparte svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--gris);
+}
+
+/* --- Reglamento --- */
+.panelcolectivo .reglamento .reglas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.panelcolectivo .reglamento .reglas > li {
+  padding: 9px 0 9px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--prosa);
+  position: relative;
+}
+.panelcolectivo .reglamento .reglas > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 17px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rust);
+}
+.panelcolectivo .reglamento .reglas > li:last-child {
+  border-bottom: 0;
+}
+.panelcolectivo .reglamento b {
+  color: var(--ink);
+}
+
+/* --- Pie --- */
+.panelcolectivo .pie {
+  margin: 28px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--gris);
+  max-width: 70ch;
+}
+
+/* --- Movil --- */
+@media (max-width: 900px) {
+  .panelcolectivo .columnas {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media (max-width: 560px) {
+  .panelcolectivo .pc-cabecera h2 {
+    font-size: 25px;
+  }
+  .panelcolectivo .cifras {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .panelcolectivo .cifra {
+    padding: 12px 13px;
+  }
+  .panelcolectivo .cifra strong {
+    font-size: 25px;
+  }
+  /* El mes pasa arriba y la barra ocupa la fila entera: con 9,5em de rotulo
+     en una pantalla de 360px no queda sitio para la cifra. */
+  .panelcolectivo .meses > li {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .panelcolectivo .meses .barra {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+/* Quien pide menos movimiento no deberia ver barras que se animan; aqui no se
+   anima nada, pero el hover del enlace si cambia. Se deja constancia por si
+   alguien añade transiciones despues. */
+@media (prefers-reduced-motion: reduce) {
+  .panelcolectivo * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
