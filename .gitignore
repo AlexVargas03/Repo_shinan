@@ -5,3 +5,4 @@ dist
 .private/
 migracion-shinan.sql
 supabase/.temp/
+graphify-out
