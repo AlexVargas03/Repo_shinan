@@ -1,4 +1,5 @@
 import { homeFor, Profile } from "./Community";
+import { faltan } from "./config";
 import { passportPath } from "./passport";
 import { QrCode, ShieldCheck } from "lucide-react";
 import { client } from "./Buyer";
@@ -818,6 +819,34 @@ const Verify = React.lazy(() =>
 );
 const licenseId = new URLSearchParams(location.search).get("licencia");
 const passportId = new URLSearchParams(location.search).get("pasaporte");
+
+// Sin configuracion no se arranca. Antes la app caia a la base de PRODUCCION
+// cuando faltaban las variables, asi que un despliegue mal configurado no
+// fallaba: escribia en la base real y nadie se enteraba. Es preferible una
+// pantalla que explique el problema a una demo que parece funcionar.
+if (faltan.length) {
+  createRoot(document.getElementById("root")).render(
+    <main className="sinconfig">
+      <h1>Falta configurar a qué base apunta SHINAN</h1>
+      <p>
+        No se definió {faltan.length === 1 ? "la variable" : "las variables"}{" "}
+        {faltan.map((v) => (
+          <code key={v}>{v}</code>
+        ))}
+        . La aplicación no arranca sin ellas, a propósito: antes se conectaba a
+        la base de producción por omisión y una demo mal configurada podía
+        escribir en los datos reales.
+      </p>
+      <p>
+        En local, cópialas en <code>.env.local</code> siguiendo{" "}
+        <code>.env.example</code>. En Vercel o Netlify, añádelas en las
+        variables de entorno del proyecto y vuelve a desplegar.
+      </p>
+    </main>,
+  );
+  throw new Error("Configuración incompleta: " + faltan.join(", "));
+}
+
 createRoot(document.getElementById("root")).render(
   licenseId !== null ? (
     <React.Suspense fallback={<p>Verificando…</p>}>

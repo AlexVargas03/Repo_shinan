@@ -15,7 +15,10 @@ distintas**. La base lo impone, no la interfaz:
 
 ## 0 · Apuntar la app al proyecto de prueba
 
-La app trae el proyecto de produccion por defecto. Para la demo:
+La app no arranca sin saber a que base apunta: si faltan las variables
+muestra una pantalla diciendo cuales. Antes caia al proyecto de produccion
+por omision, y un despliegue mal configurado escribia en los datos reales
+sin avisar. Para la demo:
 
 ```sh
 cp .env.example .env.local

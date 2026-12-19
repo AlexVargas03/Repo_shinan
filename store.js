@@ -1,13 +1,12 @@
 import { get, set, values } from "idb-keyval";
-// El backend es configurable para poder apuntar la app a la base de PRUEBA sin
-// tocar codigo: se definen en .env.local (ver DEMO.md). Sin esas variables la
-// app sigue hablando con el proyecto de produccion, que es el comportamiento
-// historico.
-const env = import.meta.env || {};
-const origin = env.VITE_SUPABASE_URL || "https://gauapzfyayqlrxicylue.supabase.co";
-const endpoint = origin.replace(/\/+$/, "") + "/rest/v1/designs";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config";
+// A que base apunta se decide en config.js, sin respaldo: si faltan las
+// variables, main.jsx no deja arrancar. Antes se caia a produccion en
+// silencio, que es exactamente como una demo publica termina escribiendo en
+// la base real.
+const endpoint = SUPABASE_URL + "/rest/v1/designs";
 const headers = {
-  apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_TyfkoX6aI8vTA95iuMHhIg_5hxizhk4",
+  apikey: SUPABASE_KEY,
   "Content-Type": "application/json",
 };
 export async function save(item) {
