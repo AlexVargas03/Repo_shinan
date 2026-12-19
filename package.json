@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vite build && node offline.mjs",
     "dev": "vite",
-    "test": "node --test pricing.test.js publication.test.js passport.test.js anchor.test.js ruta.test.js expediente.test.js cotizacion.test.js catalogo.test.js obra.test.js marca.test.js licencia.test.js panelcolectivo.test.js panelmarca.test.js dossier.test.js",
+    "test": "node --test pricing.test.js publication.test.js passport.test.js anchor.test.js ruta.test.js expediente.test.js cotizacion.test.js catalogo.test.js obra.test.js marca.test.js licencia.test.js panelcolectivo.test.js panelmarca.test.js dossier.test.js contrato.test.js",
     "test:sql": "node anchor.pgtest.mjs",
     "test:acreditacion": "node acreditacion.pgtest.mjs",
     "sql:bundle": "node sqlbundle.mjs",

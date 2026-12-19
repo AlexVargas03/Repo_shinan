@@ -22,6 +22,8 @@ import {
   RefreshCw,
   Check,
   X,
+  FileText,
+  Download,
 } from "lucide-react";
 import { checkAnchor } from "./verify";
 import {
@@ -34,13 +36,37 @@ import {
   filtrar,
   ordenar,
   enlaceExplorador,
+  enlaceVerificacion,
   FILTROS,
   UMBRALES,
   RED,
   LIMITES,
   NOTA_UE,
 } from "./panelmarca";
+import { contratoBlobUrl, contratoFileName } from "./contrato";
 import "./panelmarca.css";
+
+// El contrato en PDF se genera en el navegador con los datos de la licencia.
+// Abrir y descargar usan cada uno su propia URL: si se revocara al cerrar el
+// certificado, la pestana abierta quedaria en blanco al recargar.
+function contratoUrl(lic, origen) {
+  return contratoBlobUrl(lic, {
+    verificacion: enlaceVerificacion(lic.codigo, origen),
+  });
+}
+function verContrato(lic, origen) {
+  window.open(contratoUrl(lic, origen), "_blank", "noopener");
+}
+function descargarContrato(lic, origen) {
+  const url = contratoUrl(lic, origen);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = contratoFileName(lic);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 
 // El icono acompana siempre a la etiqueta: el color es una ayuda, nunca la
 // unica senal de en que estado esta una licencia.
@@ -206,6 +232,10 @@ function Tarjeta({ lic, ahora, abrir }) {
           <FileCheck2 aria-hidden="true" />
           Certificado de uso autorizado
         </button>
+        <button className="pill" onClick={() => verContrato(lic, location.origin)}>
+          <FileText aria-hidden="true" />
+          Contrato de licencia (PDF)
+        </button>
       </footer>
     </article>
   );
@@ -253,9 +283,17 @@ function Certificado({ lic, origen, volver }) {
           <ArrowLeft aria-hidden="true" />
           Volver al listado
         </button>
-        <button className="pill dark" onClick={imprimir}>
+        <button className="pill dark" onClick={() => verContrato(lic, origen)}>
+          <FileText aria-hidden="true" />
+          Ver contrato de licencia (PDF)
+        </button>
+        <button className="pill" onClick={() => descargarContrato(lic, origen)}>
+          <Download aria-hidden="true" />
+          Descargar contrato
+        </button>
+        <button className="pill" onClick={imprimir}>
           <Printer aria-hidden="true" />
-          Imprimir o guardar en PDF
+          Imprimir certificado
         </button>
       </div>
 

@@ -3,7 +3,8 @@ import { estimate } from "./pricing";
 import { split } from "./record";
 import { passportPath } from "./passport";
 import { TERRITORIOS } from "./licencia";
-import { QrCode } from "lucide-react";
+import { QrCode, FileText } from "lucide-react";
+import { contratoBlobUrl } from "./contrato";
 import "./license.css";
 // El territorio paso a vocabulario cerrado cuando se unificaron
 // requests.territory y la territory_scope que traia niveles.sql. En una
@@ -58,6 +59,24 @@ function Split({ amount, framework }) {
     </div>
   );
 }
+// La solicitud, con los nombres que usa el contrato en PDF.
+const paraContrato = (r, title, collective, amount) => ({
+  codigo: r.simulated_code || r.id,
+  design_id: r.design_id || r.sample,
+  titulo: title,
+  colectivo: collective,
+  territorio: territorio(r.territory),
+  prendas: r.units,
+  meses: r.months,
+  uso: r.purpose,
+  inicio: r.accepted_at,
+  fin: r.expires_at,
+  empresa: r.company,
+  importe: Number(amount) || r.agreed_fee,
+  atribucion: true,
+  // Todo pago de la plataforma es simulado por ahora: el contrato lo dice.
+  simulado: true,
+});
 export function License({ row: r, client, title, collective, refresh }) {
   const [amount, set] = useState(r.agreed_fee || estimate(r) || ""),
     [busy, wait] = useState(false),
@@ -160,6 +179,19 @@ export function License({ row: r, client, title, collective, refresh }) {
           >
             Imprimir contrato
           </button>
+          <button
+            className="pill"
+            onClick={() =>
+              window.open(
+                contratoBlobUrl(paraContrato(r, title, collective, amount)),
+                "_blank",
+                "noopener",
+              )
+            }
+          >
+            <FileText />
+            Contrato en PDF
+          </button>
         </div>
       ) : (
         <form onSubmit={checkout}>
@@ -178,6 +210,20 @@ export function License({ row: r, client, title, collective, refresh }) {
             }
           >
             {busy ? "Generando…" : "Simular pago"}
+          </button>
+          <button
+            type="button"
+            className="pill"
+            onClick={() =>
+              window.open(
+                contratoBlobUrl(paraContrato(r, title, collective, amount)),
+                "_blank",
+                "noopener",
+              )
+            }
+          >
+            <FileText />
+            Ver borrador del contrato (PDF)
           </button>
           <p role="status">{notice}</p>
         </form>
