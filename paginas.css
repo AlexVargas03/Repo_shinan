@@ -1,0 +1,312 @@
+/* Marco de las paginas de pantalla completa (catalogo, paneles, cotizacion,
+   niveles, alta de marca). Solo pone la barra de vuelta y el ancho: la
+   maquetacion de dentro la trae cada vista en su propio css. */
+.pagina {
+  min-height: 100dvh;
+  background: #fbf9f4;
+  color: #272620;
+}
+.paginaBarra {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 14px max(24px, calc((100vw - 1180px) / 2)) 26px;
+  border-bottom: 1px solid #dcd8ce;
+  background: #fffdf8;
+}
+.pagina.anchoTotal .paginaBarra,
+.pagina.anchoTotal > main {
+  padding-left: max(24px, calc((100vw - 1480px) / 2));
+  padding-right: max(24px, calc((100vw - 1480px) / 2));
+}
+.paginaBarra .volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid #dcd8ce;
+  border-radius: 999px;
+  background: #fbf9f4;
+  color: #ae4222;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.paginaBarra .volver:hover {
+  background: #f3efe8;
+}
+.paginaBarra .volver svg {
+  width: 15px;
+  height: 15px;
+}
+.pagina > main {
+  padding: 30px max(24px, calc((100vw - 1180px) / 2)) 90px;
+}
+@media (max-width: 760px) {
+  .paginaBarra {
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px 20px;
+  }
+  .pagina > main,
+  .pagina.anchoTotal > main,
+  .pagina.anchoTotal .paginaBarra {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+/* Titulo de una pagina que no trae cabecera propia. No se usa h1 global: su
+   escala esta pensada para la portada y aqui sale descomunal. */
+.paginaTitulo {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.12;
+}
+.paginaNiveles {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* --- Paginas de rol ------------------------------------------------------ */
+.rolCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 26px 0 22px;
+  border-bottom: 1px solid #dcd8ce;
+}
+.rolEtiqueta {
+  margin: 0 0 4px;
+  color: #ae4222;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.rolQuien h1 {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.1;
+}
+.rolCargo {
+  margin: 6px 0 0;
+  color: #5d574c;
+  font-size: 15px;
+}
+.rolSello {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #e0f1e4;
+  color: #215838;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rolSello svg { width: 15px; height: 15px; }
+.rolSalto {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid #dcd8ce;
+  border-radius: 999px;
+  background: #fffdf8;
+}
+.rolSalto a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #5d574c;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rolSalto a svg { width: 15px; height: 15px; }
+.rolSalto a[aria-current="page"] {
+  background: #272620;
+  color: #fff;
+}
+.rolSalto a:not([aria-current]):hover { background: #f3efe8; }
+
+.pestanas {
+  display: flex;
+  gap: 4px;
+  margin: 18px 0 26px;
+  border-bottom: 2px solid #dcd8ce;
+}
+.pestanas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -2px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #5d574c;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pestanas button[aria-selected="true"] {
+  color: #272620;
+  border-bottom-color: #ae4222;
+}
+.pestanaCuenta {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ae4222;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.rolSeccion { display: flex; flex-direction: column; gap: 18px; }
+.rolSubtitulo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0 0;
+  font-size: 22px;
+}
+.rolSubtitulo svg { width: 20px; height: 20px; color: #ae4222; }
+.rolNota { margin: 0; max-width: 70ch; color: #5d574c; font-size: 15px; line-height: 1.5; }
+.rolNota a { color: #ae4222; font-weight: 600; }
+
+.comunidadFicha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 30px;
+  padding: 24px 28px;
+  border: 1px solid #dcd8ce;
+  border-left: 4px solid #215838;
+  border-radius: 14px;
+  background: #fffdf8;
+}
+.comunidadFicha h2 { margin: 0 0 4px; font-size: 28px; }
+.comunidadFicha > div > p:last-child { margin: 0; color: #5d574c; }
+.comunidadFicha dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+  margin: 0;
+}
+.comunidadFicha dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a8275;
+}
+.comunidadFicha dd { margin: 3px 0 0; font-weight: 600; }
+
+.integrantes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.integrante {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border: 1px solid #dcd8ce;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+.integrante.ambar { border-color: #d9a441; background: #fdf7ea; }
+.integrante.gris { opacity: 0.6; }
+.integranteQuien { display: flex; flex-direction: column; gap: 2px; }
+.integranteQuien strong { font-size: 17px; }
+.integranteQuien span { color: #5d574c; font-size: 14px; }
+.integranteQuien small { color: #8a8275; font-size: 12.5px; }
+.integranteEstado {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.integranteEstado.verde { background: #e0f1e4; color: #215838; }
+.integranteEstado.ambar { background: #fbe9c2; color: #7a5410; }
+.integranteEstado.gris { background: #ebe8e1; color: #5d574c; }
+.integranteAcciones { display: flex; gap: 8px; }
+.integranteAcciones button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #dcd8ce;
+  border-radius: 999px;
+  background: #fff;
+  color: #272620;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.integranteAcciones button svg { width: 14px; height: 14px; }
+.integranteAcciones .aprobar { background: #215838; border-color: #215838; color: #fff; }
+
+.disenosDos {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.misDisenos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.misDiseno {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dcd8ce;
+  border-radius: 12px;
+  background: #fffdf8;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.misDiseno.abierto { border-color: #ae4222; box-shadow: inset 3px 0 0 #ae4222; }
+.misDiseno img { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; background: #ebe8e1; }
+.misDisenoTexto { display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+.misDisenoTexto strong { font-size: 16px; }
+.misDisenoTexto span { color: #5d574c; font-size: 13.5px; }
+.misDisenoTexto small { color: #8a8275; font-size: 12.5px; }
+.misDisenoDetalle { min-width: 0; }
+
+.registrar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 36px;
+  align-items: start;
+}
+.registrar h2 { margin: 0 0 10px; font-size: 28px; }
+.botonPrimario {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: #ae4222;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .comunidadFicha, .disenosDos, .registrar { grid-template-columns: 1fr; }
+  .integrante { grid-template-columns: 1fr; }
+  .rolSalto { width: 100%; overflow-x: auto; }
+}

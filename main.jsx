@@ -32,8 +32,42 @@ import "./style.css";
 import { local, catalog, sync } from "./store";
 const Editor = React.lazy(() => import("./Editor"));
 const Passport = React.lazy(() => import("./PassportView"));
-const Obra = React.lazy(() =>
-  import("./ObraView").then((m) => ({ default: m.Obra })),
+// ObraView exporta por defecto, no con nombre. La version anterior pedia
+// m.Obra, que es undefined, y React.lazy reventaba con "Element type is
+// invalid" nada mas abrir ?obra=. Ni npm test ni npm run build lo veian: la
+// logica vive en obra.js y el import es dinamico, asi que el nombre solo se
+// resuelve en el navegador.
+const Obra = React.lazy(() => import("./ObraView"));
+// Las paginas de pantalla completa. Hasta ahora estas vistas estaban
+// escritas y probadas pero no habia forma de abrirlas desde el navegador.
+const PaginaCatalogo = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaCatalogo })),
+);
+const PaginaColectivo = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaColectivo })),
+);
+const PaginaEmpresa = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaEmpresa })),
+);
+const PaginaCotizacion = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaCotizacion })),
+);
+const PaginaNiveles = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaNiveles })),
+);
+const PaginaMarca = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaMarca })),
+);
+// Las tres paginas de rol de la demostracion en vivo: ?rol=lider,
+// ?rol=artesano, ?rol=comprador. Mismo caso desde tres puntos de vista.
+const PaginaLider = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaLider })),
+);
+const PaginaArtesano = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaArtesano })),
+);
+const PaginaComprador = React.lazy(() =>
+  import("./Paginas").then((m) => ({ default: m.PaginaComprador })),
 );
 const demos = [
   [
@@ -825,6 +859,17 @@ const Verify = React.lazy(() =>
 const licenseId = new URLSearchParams(location.search).get("licencia");
 const passportId = new URLSearchParams(location.search).get("pasaporte");
 const obraId = new URLSearchParams(location.search).get("obra");
+// Paginas sin argumento: basta con que el parametro este presente.
+// ?catalogo -> vitrina  ?colectivo -> panel del colectivo
+// ?empresa  -> panel de la marca
+const q = new URLSearchParams(location.search);
+const catalogoOn = q.has("catalogo");
+const colectivoOn = q.has("colectivo");
+const empresaOn = q.has("empresa");
+const cotizacionOn = q.has("cotizacion");
+const nivelesOn = q.has("niveles");
+const marcaOn = q.has("marca");
+const rol = q.get("rol");
 
 // La ficha publica del diseno. ObraView recibe la obra ya montada por props
 // -- se diseno asi para poder verla con datos de ejemplo sin servidor -- de
@@ -895,6 +940,42 @@ createRoot(document.getElementById("root")).render(
   ) : obraId !== null ? (
     <React.Suspense fallback={<p>Abriendo la ficha…</p>}>
       <FichaPublica id={obraId} />
+    </React.Suspense>
+  ) : catalogoOn ? (
+    <React.Suspense fallback={<p>Abriendo el catálogo…</p>}>
+      <PaginaCatalogo />
+    </React.Suspense>
+  ) : colectivoOn ? (
+    <React.Suspense fallback={<p>Abriendo el panel…</p>}>
+      <PaginaColectivo />
+    </React.Suspense>
+  ) : empresaOn ? (
+    <React.Suspense fallback={<p>Abriendo tus licencias…</p>}>
+      <PaginaEmpresa />
+    </React.Suspense>
+  ) : cotizacionOn ? (
+    <React.Suspense fallback={<p>Abriendo la cotización…</p>}>
+      <PaginaCotizacion />
+    </React.Suspense>
+  ) : nivelesOn ? (
+    <React.Suspense fallback={<p>Abriendo los niveles…</p>}>
+      <PaginaNiveles />
+    </React.Suspense>
+  ) : marcaOn ? (
+    <React.Suspense fallback={<p>Abriendo el registro…</p>}>
+      <PaginaMarca />
+    </React.Suspense>
+  ) : rol === "lider" ? (
+    <React.Suspense fallback={<p>Abriendo la comunidad…</p>}>
+      <PaginaLider />
+    </React.Suspense>
+  ) : rol === "artesano" ? (
+    <React.Suspense fallback={<p>Abriendo el taller…</p>}>
+      <PaginaArtesano />
+    </React.Suspense>
+  ) : rol === "comprador" ? (
+    <React.Suspense fallback={<p>Abriendo la empresa…</p>}>
+      <PaginaComprador />
     </React.Suspense>
   ) : passportId === null ? (
     <App />

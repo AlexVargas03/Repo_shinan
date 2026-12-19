@@ -886,3 +886,46 @@ dialog.dashboard {
   background: #f2efe8;
   font-size: 0.92em;
 }
+
+/* --- Los paneles de trabajo, a pantalla completa ------------------------ */
+/* Los tres paneles (taller, espacio empresarial, consejo) no son avisos de
+   paso: son pantallas donde se trabaja un rato largo. A 720px sobre un
+   monitor de 1920 el contenido caia en una columna angosta con su propia
+   barra de scroll, y eso es justo lo que hacia que una vista de escritorio
+   pareciera de telefono.
+   Ahora ocupan la pantalla entera y es la COLUMNA DE TEXTO, no el dialogo,
+   la que se queda en un ancho legible: una linea de 1900px no se lee.
+   Solo en escritorio. En telefono el dialogo de siempre esta bien, y es el
+   telefono lo que usan las comunidades. */
+@media (min-width: 900px) {
+  dialog.dashboard {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  dialog.dashboard > section {
+    /* El aire lateral es lo que sobra de la columna, nunca menos de 34px. */
+    --margen: max(34px, calc((100vw - 1180px) / 2));
+    min-height: 100%;
+    padding-left: var(--margen);
+    padding-right: var(--margen);
+    padding-bottom: 80px;
+  }
+  /* El galon sangra a todo lo ancho, pero su texto se alinea con la columna. */
+  .dashboard .panelRibbon {
+    margin-left: calc(var(--margen) * -1);
+    margin-right: calc(var(--margen) * -1);
+    padding-left: var(--margen);
+    padding-right: var(--margen);
+  }
+  /* Fijo al viewport: con la pagina a pantalla completa, un cerrar que se va
+     con el scroll deja al usuario sin salida visible a mitad del panel. */
+  .dashboard .close {
+    position: fixed;
+    top: 18px;
+    right: 24px;
+    z-index: 3;
+  }
+}

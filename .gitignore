@@ -6,3 +6,4 @@ dist
 migracion-shinan.sql
 supabase/.temp/
 graphify-out
+migracion-pendiente.sql
